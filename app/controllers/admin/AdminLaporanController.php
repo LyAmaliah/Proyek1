@@ -15,13 +15,15 @@ class AdminLaporanController extends Controller
         $rekap = LaporanStatistik::rekap();
         LaporanStatistik::simpanSnapshot(Auth::userId(), $rekap);
 
-        $this->view('admin/laporan/cetak', [
-            'pageTitle'  => 'Cetak Laporan Statistik',
-            'activeNav'  => 'dashboard',
-            'rekap'      => $rekap,
+            $this->view('admin/laporan/cetak', [
+            'pageTitle'   => 'Cetak Laporan Statistik',
+            'activeNav'   => 'dashboard',
+            'rekap'       => $rekap,
+            'riwayat'     => LaporanStatistik::riwayat(10),
+            'artikelBaru' => Artikel::terbaru(5), // <-- Pastikan baris ini ada
             'perKategori' => Artikel::perKategori(),
-            'admin'      => Auth::user(),
-            'tanggal'    => date('Y-m-d H:i:s'),
+            'admin'       => Auth::user(),
+            'tanggal'     => date('Y-m-d H:i:s'),
             'totalUlasan' => Ulasan::count(),
             'totalGizi'   => Gizi::count(),
         ], 'guest');
