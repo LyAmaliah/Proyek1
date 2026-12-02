@@ -1,8 +1,8 @@
 <?php
 /**
-- Detail tempat + menu + ulasan & rating — FR-13.
-- @var array $tempat @var array $menu @var array $ulasan @var array $sebaran
-- @var float|null $rataRata @var int $totalUlasan @var bool $sudahUlas
+ * Detail tempat + menu + ulasan & rating — FR-13.
+ * @var array $tempat @var array $menu @var array $ulasan @var array $sebaran
+ * @var float|null $rataRata @var int $totalUlasan @var bool $sudahUlas
  */
 if (!function_exists('bintang_tampil')) {
     function bintang_tampil($rating): string
@@ -18,6 +18,9 @@ if (!function_exists('bintang_tampil')) {
     }
 }
 $user = Auth::user();
+
+// Format angka: 12.0 -> "12", 12.5 -> "12.5"
+$fmt = fn($v) => rtrim(rtrim(number_format((float) $v, 1), '0'), '.');
 ?>
 <div class="container mt-4 mb-5">
 
@@ -105,6 +108,14 @@ $user = Auth::user();
                             </h6>
                             <div class="row g-3">
                                 <?php foreach ($items as $m): ?>
+                                    <?php
+                                    // Hanya tampilkan data gizi yang terisi dan lebih dari 0
+                                    $adaKalori  = (float) ($m['kalori'] ?? 0) > 0;
+                                    $adaProtein = (float) ($m['protein'] ?? 0) > 0;
+                                    $adaKarbo   = (float) ($m['karbohidrat'] ?? 0) > 0;
+                                    $adaLemak   = (float) ($m['lemak'] ?? 0) > 0;
+                                    $adaWaktu   = (int) ($m['estimasi_waktu'] ?? 0) > 0;
+                                    ?>
                                     <div class="col-md-6">
                                         <div class="card-soft h-100 menu-card-trigger"
                                             role="button"
@@ -115,11 +126,11 @@ $user = Auth::user();
                                             data-harga="<?= e(rupiah($m['harga'])) ?>"
                                             data-deskripsi="<?= e($m['deskripsi'] ?? '') ?>"
                                             data-gambar="<?= e(img_url($m['foto_menu'], 'menu')) ?>"
-                                            data-kalori="<?= (float) $m['kalori'] > 0 ? e(number_format((float) $m['kalori'], 1) . ' kkal') : '-' ?>"
-                                            data-protein="<?= e(number_format((float) $m['protein'], 1)) ?>g"
-                                            data-karbohidrat="<?= e(number_format((float) $m['karbohidrat'], 1)) ?>g"
-                                            data-lemak="<?= e(number_format((float) $m['lemak'], 1)) ?>g"
-                                            data-waktu="<?= !empty($m['estimasi_waktu']) ? e((int) $m['estimasi_waktu'] . ' mnt') : '-' ?>">
+                                            data-kalori="<?= $adaKalori ? e($fmt($m['kalori']) . ' kkal') : '' ?>"
+                                            data-protein="<?= $adaProtein ? e($fmt($m['protein']) . ' g') : '' ?>"
+                                            data-karbohidrat="<?= $adaKarbo ? e($fmt($m['karbohidrat']) . ' g') : '' ?>"
+                                            data-lemak="<?= $adaLemak ? e($fmt($m['lemak']) . ' g') : '' ?>"
+                                            data-waktu="<?= $adaWaktu ? e((int) $m['estimasi_waktu'] . ' mnt') : '' ?>">
                                             <div class="ratio ratio-16x9">
                                                 <img src="<?= img_url($m['foto_menu'], 'menu') ?>"
                                                     alt="<?= e($m['nama_menu']) ?>" class="img-cover" loading="lazy">
@@ -131,13 +142,19 @@ $user = Auth::user();
                                                 </div>
                                                 <p class="text-muted small mb-2"><?= e(excerpt($m['deskripsi'], 70)) ?></p>
                                                 <div class="d-flex flex-wrap gap-1 small">
-                                                    <?php if ((float) $m['kalori'] > 0): ?>
-                                                        <span class="tag orange"><i class="bi bi-fire me-1"></i><?= number_format((float) $m['kalori'], 1) ?> kkal</span>
+                                                    <?php if ($adaKalori): ?>
+                                                        <span class="tag orange"><i class="bi bi-fire me-1"></i><?= $fmt($m['kalori']) ?> kkal</span>
                                                     <?php endif; ?>
-                                                    <span class="tag">P <?= number_format((float) $m['protein'], 1) ?> g</span>
-                                                    <span class="tag">K <?= number_format((float) $m['karbohidrat'], 1) ?> g</span>
-                                                    <span class="tag">L <?= number_format((float) $m['lemak'], 1) ?> g</span>
-                                                    <?php if ($m['estimasi_waktu']): ?>
+                                                    <?php if ($adaProtein): ?>
+                                                        <span class="tag">P <?= $fmt($m['protein']) ?> g</span>
+                                                    <?php endif; ?>
+                                                    <?php if ($adaKarbo): ?>
+                                                        <span class="tag">K <?= $fmt($m['karbohidrat']) ?> g</span>
+                                                    <?php endif; ?>
+                                                    <?php if ($adaLemak): ?>
+                                                        <span class="tag">L <?= $fmt($m['lemak']) ?> g</span>
+                                                    <?php endif; ?>
+                                                    <?php if ($adaWaktu): ?>
                                                         <span class="tag gray"><i class="bi bi-clock me-1"></i><?= (int) $m['estimasi_waktu'] ?> mnt</span>
                                                     <?php endif; ?>
                                                 </div>
@@ -297,6 +314,15 @@ document.addEventListener('DOMContentLoaded', function () {
     const modalEl = document.getElementById('modalDetailMenu');
     if (!modalEl) return;
 
+    // Isi badge; kalau nilainya kosong, sembunyikan seluruh badge-nya
+    function setBadge(id, value) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = value || '';
+        const badge = el.closest('.badge');
+        if (badge) badge.style.display = value ? '' : 'none';
+    }
+
     function isiModalDariTrigger(trigger) {
         if (!trigger) return;
 
@@ -309,11 +335,12 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('detailMenuNama').textContent = nama;
         document.getElementById('detailMenuHarga').textContent = trigger.getAttribute('data-harga') || '';
         document.getElementById('detailMenuDeskripsi').textContent = trigger.getAttribute('data-deskripsi') || 'Tidak ada deskripsi tambahan untuk menu ini.';
-        document.getElementById('detailMenuKalori').textContent = trigger.getAttribute('data-kalori') || '-';
-        document.getElementById('detailMenuProtein').textContent = trigger.getAttribute('data-protein') || '0.0g';
-        document.getElementById('detailMenuKarbohidrat').textContent = trigger.getAttribute('data-karbohidrat') || '0.0g';
-        document.getElementById('detailMenuLemak').textContent = trigger.getAttribute('data-lemak') || '0.0g';
-        document.getElementById('detailMenuWaktu').textContent = trigger.getAttribute('data-waktu') || '-';
+
+        setBadge('detailMenuKalori', trigger.getAttribute('data-kalori'));
+        setBadge('detailMenuProtein', trigger.getAttribute('data-protein'));
+        setBadge('detailMenuKarbohidrat', trigger.getAttribute('data-karbohidrat'));
+        setBadge('detailMenuLemak', trigger.getAttribute('data-lemak'));
+        setBadge('detailMenuWaktu', trigger.getAttribute('data-waktu'));
 
         imgEl.src = gambar;
         imgEl.alt = nama;

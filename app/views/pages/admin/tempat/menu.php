@@ -7,6 +7,15 @@ $val = fn(string $k, $default = '') => $menuEdit[$k] ?? ($_POST[$k] ?? $default)
 $formAction = $menuEdit
     ? BASE_URL . '/admin/tempat/' . (int) $tempat['id_tempat'] . '/menu/' . (int) $menuEdit['id_menu'] . '/edit'
     : BASE_URL . '/admin/tempat/' . (int) $tempat['id_tempat'] . '/menu/create';
+
+// Format angka: 12.0 -> "12", 12.5 -> "12.5"
+$fmt = fn($v) => rtrim(rtrim(number_format((float) $v, 1), '0'), '.');
+
+// Nilai form: kalau 0 / kosong, tampilkan kosong supaya tidak muncul "0,00"
+$valNum = function (string $k) use ($val) {
+    $v = $val($k);
+    return ($v === '' || $v === null || (float) $v == 0) ? '' : $v;
+};
 ?>
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
     <div>
@@ -46,6 +55,13 @@ $formAction = $menuEdit
                             <tr><td colspan="7" class="text-center text-muted py-4">Belum ada menu.</td></tr>
                         <?php endif; ?>
                         <?php foreach ($menu as $m): ?>
+                            <?php
+                            // Hanya tampilkan nilai gizi yang terisi dan lebih dari 0
+                            $pkl = [];
+                            if ((float) ($m['protein'] ?? 0) > 0)     $pkl[] = 'P ' . $fmt($m['protein']);
+                            if ((float) ($m['karbohidrat'] ?? 0) > 0) $pkl[] = 'K ' . $fmt($m['karbohidrat']);
+                            if ((float) ($m['lemak'] ?? 0) > 0)       $pkl[] = 'L ' . $fmt($m['lemak']);
+                            ?>
                             <tr>
                                 <td>
                                     <img src="<?= img_url($m['foto_menu'], 'menu') ?>" alt=""
@@ -56,13 +72,15 @@ $formAction = $menuEdit
                                     <small class="text-muted"><?= e(excerpt($m['deskripsi'], 45)) ?></small>
                                 </td>
                                 <td class="text-end text-nowrap"><?= rupiah($m['harga']) ?></td>
-                                <td class="text-end text-nowrap"><?= number_format((float) $m['kalori'], 1) ?> kkal</td>
-                                <td class="text-end small text-nowrap">
-                                    <?= number_format((float) $m['protein'], 1) ?> /
-                                    <?= number_format((float) $m['karbohidrat'], 1) ?> /
-                                    <?= number_format((float) $m['lemak'], 1) ?>
+                                <td class="text-end text-nowrap">
+                                    <?= (float) ($m['kalori'] ?? 0) > 0 ? $fmt($m['kalori']) . ' kkal' : '-' ?>
                                 </td>
-                                <td class="small text-nowrap"><?= (int) $m['estimasi_waktu'] ?> mnt</td>
+                                <td class="text-end small text-nowrap">
+                                    <?= $pkl ? implode(' / ', $pkl) : '-' ?>
+                                </td>
+                                <td class="small text-nowrap">
+                                    <?= (int) ($m['estimasi_waktu'] ?? 0) > 0 ? (int) $m['estimasi_waktu'] . ' mnt' : '-' ?>
+                                </td>
                                 <td class="text-end text-nowrap">
                                     <a href="<?= BASE_URL ?>/admin/tempat/<?= (int) $tempat['id_tempat'] ?>/menu?edit=<?= (int) $m['id_menu'] ?>"
                                        class="btn btn-sm btn-soft-green" title="Edit"><i class="bi bi-pencil"></i></a>
@@ -134,27 +152,27 @@ $formAction = $menuEdit
                     <div class="col-6">
                         <label for="kalori" class="form-label small fw-semibold">Kalori (kkal)</label>
                         <input type="number" step="0.1" min="0" class="form-control" id="kalori"
-                               name="kalori" value="<?= e($val('kalori', 0)) ?>">
+                               name="kalori" value="<?= e($valNum('kalori')) ?>" placeholder="Boleh kosong">
                     </div>
                     <div class="col-12">
                         <label for="estimasi_waktu" class="form-label small fw-semibold">Estimasi Waktu (mnt)</label>
                         <input type="number" min="0" class="form-control" id="estimasi_waktu"
-                               name="estimasi_waktu" value="<?= e($val('estimasi_waktu', 0)) ?>">
+                               name="estimasi_waktu" value="<?= e($valNum('estimasi_waktu')) ?>" placeholder="Boleh kosong">
                     </div>
                     <div class="col-4">
                         <label for="protein" class="form-label small fw-semibold">Protein (g)</label>
                         <input type="number" step="0.1" min="0" class="form-control" id="protein"
-                               name="protein" required value="<?= e($val('protein')) ?>">
+                               name="protein" value="<?= e($valNum('protein')) ?>" placeholder="Boleh kosong">
                     </div>
                     <div class="col-4">
                         <label for="karbohidrat" class="form-label small fw-semibold">Karbo (g)</label>
                         <input type="number" step="0.1" min="0" class="form-control" id="karbohidrat"
-                               name="karbohidrat" required value="<?= e($val('karbohidrat')) ?>">
+                               name="karbohidrat" value="<?= e($valNum('karbohidrat')) ?>" placeholder="Boleh kosong">
                     </div>
                     <div class="col-4">
                         <label for="lemak" class="form-label small fw-semibold">Lemak (g)</label>
                         <input type="number" step="0.1" min="0" class="form-control" id="lemak"
-                               name="lemak" required value="<?= e($val('lemak')) ?>">
+                               name="lemak" value="<?= e($valNum('lemak')) ?>" placeholder="Boleh kosong">
                     </div>
                 </div>
 
@@ -227,8 +245,8 @@ $formAction = $menuEdit
                                            minlength="2" required placeholder="mis. Dessert Sehat">
                                 </div>
                                 <div class="mb-0">
-                                    <label for="deskripsi" class="form-label small fw-semibold">Deskripsi</label>
-                                    <textarea class="form-control" id="deskripsi" name="deskripsi" rows="2"
+                                    <label for="deskripsi_kategori" class="form-label small fw-semibold">Deskripsi</label>
+                                    <textarea class="form-control" id="deskripsi_kategori" name="deskripsi" rows="2"
                                               placeholder="Deskripsi singkat kategori…"></textarea>
                                 </div>
                             </div>

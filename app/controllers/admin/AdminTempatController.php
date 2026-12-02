@@ -16,8 +16,8 @@ class AdminTempatController extends Controller
         $this->view('admin/tempat/index', [
             'pageTitle' => 'Kelola Tempat Sehat',
             'activeNav' => 'tempat',
-            'tempat'    => Tempat::denganRating($q ?: null),
-            'q'         => $q,
+            'tempat' => Tempat::denganRating($q ?: null),
+            'q' => $q,
             'kategoriMenu' => MenuCategory::semua(),
         ], 'admin');
     }
@@ -29,7 +29,7 @@ class AdminTempatController extends Controller
         $this->view('admin/tempat/form', [
             'pageTitle' => 'Tambah Tempat Sehat',
             'activeNav' => 'tempat',
-            'tempat'    => null,
+            'tempat' => null,
         ], 'admin');
     }
 
@@ -53,15 +53,15 @@ class AdminTempatController extends Controller
         }
 
         Tempat::insert([
-            'id_admin'   => Auth::userId(),
+            'id_admin' => Auth::userId(),
             'nama_tempat' => $this->input('nama_tempat'),
-            'alamat'     => $this->input('alamat'),
-            'deskripsi'  => $this->input('deskripsi'),
-            'kontak'     => $this->input('kontak'),
+            'alamat' => $this->input('alamat'),
+            'deskripsi' => $this->input('deskripsi'),
+            'kontak' => $this->input('kontak'),
             'foto_tempat' => $fotoTempat,
-            'link_maps'  => $this->input('link_maps'),
-            'link_instagram'  => $this->input('link_instagram'),
-            'link_grabfood'   => $this->input('link_grabfood'),
+            'link_maps' => $this->input('link_maps'),
+            'link_instagram' => $this->input('link_instagram'),
+            'link_grabfood' => $this->input('link_grabfood'),
             'link_shopeefood' => $this->input('link_shopeefood'),
         ]);
 
@@ -82,7 +82,7 @@ class AdminTempatController extends Controller
         $this->view('admin/tempat/form', [
             'pageTitle' => 'Edit Tempat Sehat',
             'activeNav' => 'tempat',
-            'tempat'    => $tempat,
+            'tempat' => $tempat,
         ], 'admin');
     }
 
@@ -127,13 +127,13 @@ class AdminTempatController extends Controller
 
         Tempat::update((int) $id, [
             'nama_tempat' => $this->input('nama_tempat'),
-            'alamat'     => $this->input('alamat'),
-            'deskripsi'  => $this->input('deskripsi'),
-            'kontak'     => $this->input('kontak'),
+            'alamat' => $this->input('alamat'),
+            'deskripsi' => $this->input('deskripsi'),
+            'kontak' => $this->input('kontak'),
             'foto_tempat' => $fotoTempatAkhir,
-            'link_maps'  => $this->input('link_maps'),
-            'link_instagram'  => $this->input('link_instagram'),
-            'link_grabfood'   => $this->input('link_grabfood'),
+            'link_maps' => $this->input('link_maps'),
+            'link_instagram' => $this->input('link_instagram'),
+            'link_grabfood' => $this->input('link_grabfood'),
             'link_shopeefood' => $this->input('link_shopeefood'),
         ]);
 
@@ -176,10 +176,10 @@ class AdminTempatController extends Controller
         $this->view('admin/tempat/menu', [
             'pageTitle' => 'Kelola Menu — ' . $tempat['nama_tempat'],
             'activeNav' => 'tempat',
-            'tempat'    => $tempat,
-            'menu'      => Menu::byTempat((int) $id),
-            'menuEdit'  => $editId ? Menu::find($editId) : null,
-            'kategori'  => MenuCategory::semua(),
+            'tempat' => $tempat,
+            'menu' => Menu::byTempat((int) $id),
+            'menuEdit' => $editId ? Menu::find($editId) : null,
+            'kategori' => MenuCategory::semua(),
         ], 'admin');
     }
 
@@ -205,7 +205,7 @@ class AdminTempatController extends Controller
             } else {
                 MenuCategory::insert([
                     'nama_kategori' => $nama,
-                    'deskripsi'     => $this->input('deskripsi'),
+                    'deskripsi' => $this->input('deskripsi'),
                 ]);
                 set_flash('success', "Kategori '$nama' berhasil ditambahkan.");
             }
@@ -239,7 +239,7 @@ class AdminTempatController extends Controller
             } else {
                 MenuCategory::update((int) $id, [
                     'nama_kategori' => $nama,
-                    'deskripsi'     => $this->input('deskripsi'),
+                    'deskripsi' => $this->input('deskripsi'),
                 ]);
                 set_flash('success', 'Kategori berhasil diperbarui.');
             }
@@ -286,17 +286,17 @@ class AdminTempatController extends Controller
         }
 
         Menu::insert([
-            'id_tempat'      => (int) $id,
+            'id_tempat' => (int) $id,
             'id_kategori_menu' => $this->input('id_kategori_menu') !== '' ? (int) $this->input('id_kategori_menu') : null,
-            'nama_menu'      => $this->input('nama_menu'),
-            'deskripsi'      => $this->input('deskripsi'),
-            'harga'          => (int) $this->inputFloat('harga'),
-            'kalori'         => $this->inputFloat('kalori'),
-            'protein'        => $this->inputFloat('protein'),
-            'karbohidrat'    => $this->inputFloat('karbohidrat'),
-            'lemak'          => $this->inputFloat('lemak'),
+            'nama_menu' => $this->input('nama_menu'),
+            'deskripsi' => $this->input('deskripsi'),
+            'harga' => (int) $this->inputFloat('harga'),
+            'kalori' => $this->inputFloat('kalori'),
+            'protein' => $this->inputFloat('protein'),
+            'karbohidrat' => $this->inputFloat('karbohidrat'),
+            'lemak' => $this->inputFloat('lemak'),
             'estimasi_waktu' => (int) $this->inputFloat('estimasi_waktu'),
-            'foto_menu'      => $foto,
+            'foto_menu' => $foto,
         ]);
 
         set_flash('success', 'Menu berhasil ditambahkan.');
@@ -343,15 +343,15 @@ class AdminTempatController extends Controller
 
         Menu::update((int) $menu, [
             'id_kategori_menu' => $this->input('id_kategori_menu') !== '' ? (int) $this->input('id_kategori_menu') : null,
-            'nama_menu'      => $this->input('nama_menu'),
-            'deskripsi'      => $this->input('deskripsi'),
-            'harga'          => (int) $this->inputFloat('harga'),
-            'kalori'         => $this->inputFloat('kalori'),
-            'protein'        => $this->inputFloat('protein'),
-            'karbohidrat'    => $this->inputFloat('karbohidrat'),
-            'lemak'          => $this->inputFloat('lemak'),
+            'nama_menu' => $this->input('nama_menu'),
+            'deskripsi' => $this->input('deskripsi'),
+            'harga' => (int) $this->inputFloat('harga'),
+            'kalori' => $this->inputFloat('kalori'),
+            'protein' => $this->inputFloat('protein'),
+            'karbohidrat' => $this->inputFloat('karbohidrat'),
+            'lemak' => $this->inputFloat('lemak'),
             'estimasi_waktu' => (int) $this->inputFloat('estimasi_waktu'),
-            'foto_menu'      => $fotoAkhir,
+            'foto_menu' => $fotoAkhir,
         ]);
 
         set_flash('success', 'Menu berhasil diperbarui.');
@@ -403,9 +403,24 @@ class AdminTempatController extends Controller
         if (!is_numeric($_POST['harga'] ?? null) || (float) $_POST['harga'] < 0) {
             $errors[] = 'Harga harus angka ≥ 0.';
         }
-        foreach (['kalori', 'protein', 'karbohidrat', 'lemak'] as $field) {
-            if (!is_numeric($_POST[$field] ?? null) || (float) $_POST[$field] < 0) {
-                $errors[] = 'Nilai ' . $field . ' harus angka ≥ 0.';
+
+        // Kalori, protein, karbo, lemak, dan estimasi waktu BOLEH kosong.
+        // Kalau diisi, harus angka ≥ 0.
+        $labelGizi = [
+            'kalori' => 'kalori',
+            'protein' => 'protein',
+            'karbohidrat' => 'karbohidrat',
+            'lemak' => 'lemak',
+            'estimasi_waktu' => 'estimasi waktu',
+        ];
+        foreach ($labelGizi as $field => $label) {
+            $raw = trim((string) ($_POST[$field] ?? ''));
+            if ($raw === '') {
+                continue; // kosong = diperbolehkan
+            }
+            $raw = str_replace(',', '.', $raw);
+            if (!is_numeric($raw) || (float) $raw < 0) {
+                $errors[] = 'Nilai ' . $label . ' harus angka ≥ 0.';
             }
         }
         return $errors;
