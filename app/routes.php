@@ -99,9 +99,6 @@ $router->post('/admin/pengguna/{id:\d+}/delete', ['AdminPenggunaController', 'de
 $router->get('/admin/ulasan', ['AdminUlasanController', 'index']);
 $router->post('/admin/ulasan/{id:\d+}/delete', ['AdminUlasanController', 'destroy']);
 
-/* --- Cetak laporan (FR-07) --- */
-$router->get('/admin/cetak', ['AdminLaporanController', 'cetak']);
-
 /* --- Kelola tips harian --- */
 $router->get('/admin/tips', ['AdminTipsController', 'index']);
 $router->post('/admin/tips/{id:\d+}/edit', ['AdminTipsController', 'update']);
