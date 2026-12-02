@@ -25,6 +25,32 @@ $fmt = fn($v) => rtrim(rtrim(number_format((float) $v, 1), '0'), '.');
 // Jumlah menu yang tampil per kategori sebelum tombol "Lihat semua"
 $batasMenu = 4;
 ?>
+<style>
+    /* Header kategori menu */
+    .kategori-header {
+        background: rgba(25, 135, 84, .12);
+        border-left: 5px solid #198754;
+        border-radius: .6rem;
+        padding: .6rem .9rem;
+    }
+    .kategori-icon {
+        width: 34px;
+        height: 34px;
+        flex: 0 0 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: .5rem;
+        background: #198754;
+        color: #fff;
+        font-size: 1rem;
+    }
+    .kategori-judul {
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: #14532d;
+    }
+</style>
 <div class="container mt-4 mb-5">
 
     <!-- ===== Header tempat ===== -->
@@ -107,11 +133,23 @@ $batasMenu = 4;
                         $jumlahItem = count($items);
                         $adaSisa    = $jumlahItem > $batasMenu;
                     ?>
-                        <div class="mb-4 menu-kategori">
-                            <h6 class="mb-2 text-success">
-                                <i class="bi bi-tag me-1"></i><?= e($kategori) ?>
-                                <span class="small text-muted fw-normal">(<?= $jumlahItem ?> menu)</span>
-                            </h6>
+                        <div class="mb-5 menu-kategori">
+                            <div class="kategori-header d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="kategori-icon"><i class="bi bi-tag-fill"></i></span>
+                                    <h6 class="kategori-judul mb-0"><?= e($kategori) ?></h6>
+                                    <span class="tag"><?= $jumlahItem ?> menu</span>
+                                </div>
+                                <?php if ($adaSisa): ?>
+                                    <button type="button"
+                                            class="btn btn-link btn-sm p-0 fw-semibold text-success text-decoration-none text-nowrap btn-toggle-menu"
+                                            data-role="atas"
+                                            aria-expanded="false">
+                                        <span class="toggle-label">Lihat semua</span>
+                                        <i class="bi bi-chevron-right ms-1 toggle-icon"></i>
+                                    </button>
+                                <?php endif; ?>
+                            </div>
                             <div class="row g-3">
                                 <?php foreach ($items as $idx => $m): ?>
                                     <?php
@@ -174,13 +212,11 @@ $batasMenu = 4;
                             </div>
 
                             <?php if ($adaSisa): ?>
-                                <div class="text-center mt-3">
+                                <div class="text-center mt-3 d-none menu-tutup-wrap">
                                     <button type="button"
                                             class="btn btn-outline-success btn-sm fw-semibold btn-toggle-menu"
-                                            data-total="<?= $jumlahItem ?>"
-                                            aria-expanded="false">
-                                        <span class="toggle-label">Lihat semua (<?= $jumlahItem ?> menu)</span>
-                                        <i class="bi bi-chevron-down ms-1 toggle-icon"></i>
+                                            data-role="bawah">
+                                        Tampilkan lebih sedikit <i class="bi bi-chevron-up ms-1"></i>
                                     </button>
                                 </div>
                             <?php endif; ?>
@@ -339,24 +375,26 @@ document.addEventListener('DOMContentLoaded', function () {
             const kategori = this.closest('.menu-kategori');
             if (!kategori) return;
 
-            const extras = kategori.querySelectorAll('.menu-extra');
-            const terbuka = this.getAttribute('aria-expanded') === 'true';
-            const label = this.querySelector('.toggle-label');
-            const icon = this.querySelector('.toggle-icon');
-            const total = this.getAttribute('data-total');
+            const btnAtas = kategori.querySelector('.btn-toggle-menu[data-role="atas"]');
+            const wrapBawah = kategori.querySelector('.menu-tutup-wrap');
+            const terbuka = btnAtas.getAttribute('aria-expanded') === 'true';
 
-            extras.forEach(function (el) {
+            // Tampilkan / sembunyikan menu sisa
+            kategori.querySelectorAll('.menu-extra').forEach(function (el) {
                 el.classList.toggle('d-none', terbuka);
             });
 
-            this.setAttribute('aria-expanded', terbuka ? 'false' : 'true');
-            if (label) label.textContent = terbuka ? 'Lihat semua (' + total + ' menu)' : 'Tampilkan lebih sedikit';
-            if (icon) {
-                icon.classList.toggle('bi-chevron-down', terbuka);
-                icon.classList.toggle('bi-chevron-up', !terbuka);
-            }
+            // Tombol atas: "Lihat semua" <-> "Sembunyikan"
+            btnAtas.setAttribute('aria-expanded', terbuka ? 'false' : 'true');
+            btnAtas.querySelector('.toggle-label').textContent = terbuka ? 'Lihat semua' : 'Sembunyikan';
+            const icon = btnAtas.querySelector('.toggle-icon');
+            icon.classList.toggle('bi-chevron-right', terbuka);
+            icon.classList.toggle('bi-chevron-up', !terbuka);
 
-            // Saat ditutup lagi, balik ke judul kategori supaya halaman tidak "loncat"
+            // Tombol bawah hanya muncul saat daftar terbuka
+            if (wrapBawah) wrapBawah.classList.toggle('d-none', terbuka);
+
+            // Saat ditutup, balik ke judul kategori supaya halaman tidak "loncat"
             if (terbuka) {
                 kategori.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
