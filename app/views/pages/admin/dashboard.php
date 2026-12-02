@@ -19,15 +19,38 @@ $kartu = [
 ];
 $maxKategori = max(array_map(fn($r) => (int) $r['jumlah'], $perKategori ?: [['jumlah' => 1]]));
 ?>
-<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+<!-- Kop Laporan Resmi (Tersembunyi di layar, muncul otomatis di bagian paling atas saat Print/PDF) -->
+<div class="d-none d-print-block cetak-header mb-4">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <img src="<?= BASE_URL ?>/assets/img/logo_healthyhabit.png"
+                 onerror="this.src='<?= BASE_URL ?>/uploads/logo/logo_healthyhabit.png'"
+                 alt="Logo HealthyHabit" width="46" height="46" class="d-inline-block align-text-top" style="object-fit: contain;">
+            <div>
+                <div class="fw-bold" style="font-size: 1.35rem; letter-spacing: -0.3px; line-height: 1.1;">
+                    <span style="color: black; -webkit-text-stroke: 0.4px #144523;">Healthy</span><span style="color: #ff6a00;">Habit</span>
+                </div>
+                <small class="text-muted"><?= e(APP_TAGLINE) ?></small>
+            </div>
+        </div>
+        <div class="text-end small">
+            <div class="fw-semibold">LAPORAN STATISTIK SISTEM</div>
+            <div class="text-muted">Tanggal cetak: <?= tanggal_indo(date('Y-m-d H:i:s'), true) ?></div>
+            <div class="text-muted">Admin: <?= e(Auth::user()['username'] ?? '-') ?></div>
+        </div>
+    </div>
+</div>
+
+<!-- Header Web Dashboard (Disembunyikan saat Print karena sudah digantikan Kop Surat) -->
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 no-print">
     <div>
         <h1 class="h4 mb-1">Dashboard &amp; Laporan Statistik</h1>
         <small class="text-muted">Ringkasan sistem <?= e(APP_NAME) ?> — terakhir diperbarui <?= date('d M Y, H:i') ?></small>
     </div>
     <div class="d-flex gap-2 no-print">
-        <a href="<?= BASE_URL ?>/admin/cetak" class="btn btn-orange fw-semibold btn-sm" target="_blank">
+        <button type="button" class="btn btn-orange fw-semibold btn-sm" onclick="window.print()">
             <i class="bi bi-file-earmark-pdf me-1"></i>Ekspor PDF
-        </a>
+        </button>
     </div>
 </div>
 
@@ -142,31 +165,4 @@ $maxKategori = max(array_map(fn($r) => (int) $r['jumlah'], $perKategori ?: [['ju
     <i class="bi bi-lightbulb text-success me-1"></i>
     <b>Cara ekspor PDF:</b> klik tombol <b>Ekspor PDF</b>, lalu pada dialog cetak browser pilih
     destination <b>"Save as PDF"</b> (Chrome/Edge). Hasil otomatis tersimpan sebagai file PDF.
-</div>
-
-<!-- ===== BARIS 3: Riwayat Pencetakan Laporan (Kolom Angka Ditengah) ===== -->
-<!-- Kop Surat Khusus Print (Di layar tersembunyi, saat print otomatis muncul) -->
-<div class="d-none d-print-block mb-4 pb-3 border-bottom" style="border-bottom: 2px solid var(--hijau-dark) !important;">
-    <div class="d-flex justify-content-between align-items-center">
-        <div class="d-flex align-items-center gap-2">
-            <img src="<?= BASE_URL ?>/assets/img/logo_healthyhabit.png" 
-                 onerror="this.src='<?= BASE_URL ?>/uploads/logo/logo_healthyhabit.png'" 
-                 alt="Logo HealthyHabit" width="46" height="46" class="d-inline-block">
-            <div>
-                <div class="fw-bold fs-5">HealthyHabit</div>
-                <small class="text-muted"><?= e(APP_TAGLINE) ?></small>
-            </div>
-        </div>
-        <div class="text-end small">
-            <div class="fw-semibold">LAPORAN STATISTIK SISTEM</div>
-            <div class="text-muted">Tanggal: <?= tanggal_indo(date('Y-m-d H:i:s'), true) ?></div>
-            <div class="text-muted">Admin: <?= e(Auth::user()['username'] ?? '-') ?></div>
-        </div>
-    </div>
-</div>
-
-<div class="d-flex gap-2 no-print">
-    <button type="button" class="btn btn-orange fw-semibold btn-sm" onclick="window.print()">
-        <i class="bi bi-file-earmark-pdf me-1"></i>Ekspor PDF
-    </button>
 </div>

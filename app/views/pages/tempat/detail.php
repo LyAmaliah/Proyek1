@@ -21,7 +21,36 @@ $user = Auth::user();
 
 // Format angka: 12.0 -> "12", 12.5 -> "12.5"
 $fmt = fn($v) => rtrim(rtrim(number_format((float) $v, 1), '0'), '.');
+
+// Jumlah menu yang tampil per kategori sebelum tombol "Lihat semua"
+$batasMenu = 4;
 ?>
+<style>
+    /* Header kategori menu */
+    .kategori-header {
+        background: rgba(25, 135, 84, .12);
+        border-left: 5px solid #198754;
+        border-radius: .6rem;
+        padding: .6rem .9rem;
+    }
+    .kategori-icon {
+        width: 34px;
+        height: 34px;
+        flex: 0 0 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: .5rem;
+        background: #198754;
+        color: #fff;
+        font-size: 1rem;
+    }
+    .kategori-judul {
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: #14532d;
+    }
+</style>
 <div class="container mt-4 mb-5">
 
     <!-- ===== Header tempat ===== -->
@@ -274,14 +303,29 @@ $fmt = fn($v) => rtrim(rtrim(number_format((float) $v, 1), '0'), '.');
                         $kategori = $m['nama_kategori'] ?? 'Lainnya';
                         $grouped[$kategori][] = $m;
                     }
-                    foreach ($grouped as $kategori => $items): ?>
-                        <div class="mb-4">
-                            <h6 class="mb-2 text-success">
-                                <i class="bi bi-tag me-1"></i><?= e($kategori) ?>
-                                <span class="small text-muted fw-normal">(<?= count($items) ?> menu)</span>
-                            </h6>
+                    foreach ($grouped as $kategori => $items):
+                        $jumlahItem = count($items);
+                        $adaSisa    = $jumlahItem > $batasMenu;
+                    ?>
+                        <div class="mb-5 menu-kategori">
+                            <div class="kategori-header d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="kategori-icon"><i class="bi bi-tag-fill"></i></span>
+                                    <h6 class="kategori-judul mb-0"><?= e($kategori) ?></h6>
+                                    <span class="tag"><?= $jumlahItem ?> menu</span>
+                                </div>
+                                <?php if ($adaSisa): ?>
+                                    <button type="button"
+                                            class="btn btn-link btn-sm p-0 fw-semibold text-success text-decoration-none text-nowrap btn-toggle-menu"
+                                            data-role="atas"
+                                            aria-expanded="false">
+                                        <span class="toggle-label">Lihat semua</span>
+                                        <i class="bi bi-chevron-right ms-1 toggle-icon"></i>
+                                    </button>
+                                <?php endif; ?>
+                            </div>
                             <div class="row g-3">
-                                <?php foreach ($items as $m): ?>
+                                <?php foreach ($items as $idx => $m): ?>
                                     <?php
                                     // Hanya tampilkan data gizi yang terisi dan lebih dari 0
                                     $adaKalori  = (float) ($m['kalori'] ?? 0) > 0;
@@ -289,8 +333,11 @@ $fmt = fn($v) => rtrim(rtrim(number_format((float) $v, 1), '0'), '.');
                                     $adaKarbo   = (float) ($m['karbohidrat'] ?? 0) > 0;
                                     $adaLemak   = (float) ($m['lemak'] ?? 0) > 0;
                                     $adaWaktu   = (int) ($m['estimasi_waktu'] ?? 0) > 0;
+
+                                    // Menu di atas batas disembunyikan dulu
+                                    $sembunyi = $idx >= $batasMenu;
                                     ?>
-                                    <div class="col-md-6">
+                                    <div class="col-md-6<?= $sembunyi ? ' menu-extra d-none' : '' ?>">
                                         <div class="card-soft h-100 menu-card-trigger"
                                             role="button"
                                             tabindex="0"
@@ -337,6 +384,16 @@ $fmt = fn($v) => rtrim(rtrim(number_format((float) $v, 1), '0'), '.');
                                     </div>
                                 <?php endforeach; ?>
                             </div>
+
+                            <?php if ($adaSisa): ?>
+                                <div class="text-center mt-3 d-none menu-tutup-wrap">
+                                    <button type="button"
+                                            class="btn btn-outline-success btn-sm fw-semibold btn-toggle-menu"
+                                            data-role="bawah">
+                                        Tampilkan lebih sedikit <i class="bi bi-chevron-up ms-1"></i>
+                                    </button>
+                                </div>
+                            <?php endif; ?>
                         </div>
                     <?php endforeach; ?>
                 <?php endif; ?>
@@ -485,6 +542,40 @@ $fmt = fn($v) => rtrim(rtrim(number_format((float) $v, 1), '0'), '.');
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+
+    // ===== Tombol "Lihat semua" / "Tampilkan lebih sedikit" per kategori =====
+    document.querySelectorAll('.btn-toggle-menu').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const kategori = this.closest('.menu-kategori');
+            if (!kategori) return;
+
+            const btnAtas = kategori.querySelector('.btn-toggle-menu[data-role="atas"]');
+            const wrapBawah = kategori.querySelector('.menu-tutup-wrap');
+            const terbuka = btnAtas.getAttribute('aria-expanded') === 'true';
+
+            // Tampilkan / sembunyikan menu sisa
+            kategori.querySelectorAll('.menu-extra').forEach(function (el) {
+                el.classList.toggle('d-none', terbuka);
+            });
+
+            // Tombol atas: "Lihat semua" <-> "Sembunyikan"
+            btnAtas.setAttribute('aria-expanded', terbuka ? 'false' : 'true');
+            btnAtas.querySelector('.toggle-label').textContent = terbuka ? 'Lihat semua' : 'Sembunyikan';
+            const icon = btnAtas.querySelector('.toggle-icon');
+            icon.classList.toggle('bi-chevron-right', terbuka);
+            icon.classList.toggle('bi-chevron-up', !terbuka);
+
+            // Tombol bawah hanya muncul saat daftar terbuka
+            if (wrapBawah) wrapBawah.classList.toggle('d-none', terbuka);
+
+            // Saat ditutup, balik ke judul kategori supaya halaman tidak "loncat"
+            if (terbuka) {
+                kategori.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    });
+
+    // ===== Modal detail menu =====
     const modalEl = document.getElementById('modalDetailMenu');
     if (!modalEl) return;
 
