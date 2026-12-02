@@ -299,13 +299,16 @@ class AdminTempatController extends Controller
             $this->redirect(BASE_URL . '/admin/tempat/' . $id . '/menu');
         }
 
+        $rawKalori = str_replace(',', '.', trim((string) ($_POST['kalori'] ?? '')));
+        $kaloriSimpan = ($rawKalori === '') ? null : (float) $rawKalori;
+
         Menu::insert([
             'id_tempat' => (int) $id,
             'id_kategori_menu' => $this->input('id_kategori_menu') !== '' ? (int) $this->input('id_kategori_menu') : null,
             'nama_menu' => $this->input('nama_menu'),
             'deskripsi' => $this->input('deskripsi'),
             'harga' => (int) $this->inputFloat('harga'),
-            'kalori' => $this->inputFloat('kalori'),
+            'kalori' => $kaloriSimpan,
             'protein' => $this->inputFloat('protein'),
             'karbohidrat' => $this->inputFloat('karbohidrat'),
             'lemak' => $this->inputFloat('lemak'),

@@ -154,7 +154,8 @@ $batasMenu = 4;
                                     <div class="row g-3">
                                         <?php foreach ($itemsBest as $m): ?>
                                             <?php
-                                            $adaKalori  = (float) ($m['kalori'] ?? 0) > 0;
+                                            $rawKalori = $m['kalori'] ?? null;
+                                            $adaKalori = (float) ($m['kalori'] ?? 0) > 0;
                                             $adaProtein = (float) ($m['protein'] ?? 0) > 0;
                                             $adaKarbo   = (float) ($m['karbohidrat'] ?? 0) > 0;
                                             $adaLemak   = (float) ($m['lemak'] ?? 0) > 0;

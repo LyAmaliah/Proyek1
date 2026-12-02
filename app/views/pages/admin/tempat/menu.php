@@ -1,7 +1,7 @@
 <?php
 /**
- * Kelola submenu makanan/minuman 1 tempat.
- * @var array $tempat @var array $menu @var array|null $menuEdit
+- Kelola submenu makanan/minuman 1 tempat.
+- @var array $tempat @var array $menu @var array|null $menuEdit
  */
 $val = fn(string $k, $default = '') => $menuEdit[$k] ?? ($_POST[$k] ?? $default);
 $formAction = $menuEdit
@@ -15,6 +15,15 @@ $fmt = fn($v) => rtrim(rtrim(number_format((float) $v, 1), '0'), '.');
 $valNum = function (string $k) use ($val) {
     $v = $val($k);
     return ($v === '' || $v === null || (float) $v == 0) ? '' : $v;
+};
+
+// Nilai kalori di form: kosong/null -> '', angka termasuk 0 -> tampilkan angkanya
+$valKalori = function () use ($val, $fmt) {
+    $v = $val('kalori');
+    if ($v === '' || $v === null) {
+        return '';
+    }
+    return $fmt($v);
 };
 ?>
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
@@ -195,7 +204,7 @@ $valNum = function (string $k) use ($val) {
                     <div class="col-6">
                         <label for="kalori" class="form-label small fw-semibold">Kalori (kkal)</label>
                         <input type="number" step="0.1" min="0" class="form-control" id="kalori" name="kalori"
-                            value="<?= e($valNum('kalori')) ?>" placeholder="Boleh kosong">
+                            value="<?= e($valKalori()) ?>" placeholder="Boleh kosong atau 0">
                     </div>
                     <div class="col-12">
                         <label for="estimasi_waktu" class="form-label small fw-semibold">Estimasi Waktu (mnt)</label>
