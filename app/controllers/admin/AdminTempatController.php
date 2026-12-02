@@ -63,6 +63,7 @@ class AdminTempatController extends Controller
             'link_instagram' => $this->input('link_instagram'),
             'link_grabfood' => $this->input('link_grabfood'),
             'link_shopeefood' => $this->input('link_shopeefood'),
+            'link_gofood' => $this->input('link_gofood'),
         ]);
 
         set_flash('success', 'Tempat sehat berhasil ditambahkan.');
@@ -135,6 +136,7 @@ class AdminTempatController extends Controller
             'link_instagram' => $this->input('link_instagram'),
             'link_grabfood' => $this->input('link_grabfood'),
             'link_shopeefood' => $this->input('link_shopeefood'),
+            'link_gofood' => $this->input('link_gofood'),
         ]);
 
         set_flash('success', 'Tempat sehat berhasil diperbarui.');
@@ -172,17 +174,29 @@ class AdminTempatController extends Controller
             $this->redirect(BASE_URL . '/admin/tempat');
         }
 
+        $q = trim((string) $this->input('q'));
+        $menuList = Menu::byTempat((int) $id);
+
+        if ($q !== '') {
+            $needle = mb_strtolower($q);
+            $menuList = array_values(array_filter($menuList, function ($item) use ($needle) {
+                $nama = mb_strtolower((string) ($item['nama_menu'] ?? ''));
+                $desk = mb_strtolower((string) ($item['deskripsi'] ?? ''));
+                return mb_strpos($nama, $needle) !== false || mb_strpos($desk, $needle) !== false;
+            }));
+        }
+
         $editId = (int) $this->input('edit');
         $this->view('admin/tempat/menu', [
             'pageTitle' => 'Kelola Menu — ' . $tempat['nama_tempat'],
             'activeNav' => 'tempat',
             'tempat' => $tempat,
-            'menu' => Menu::byTempat((int) $id),
+            'menu' => $menuList,
+            'q' => $q,
             'menuEdit' => $editId ? Menu::find($editId) : null,
             'kategori' => MenuCategory::semua(),
         ], 'admin');
     }
-
     /* ==================== KATEGORI MENU ==================== */
 
     public function storeKategoriMenu(): void
@@ -296,6 +310,8 @@ class AdminTempatController extends Controller
             'karbohidrat' => $this->inputFloat('karbohidrat'),
             'lemak' => $this->inputFloat('lemak'),
             'estimasi_waktu' => (int) $this->inputFloat('estimasi_waktu'),
+            'is_best_seller' => !empty($this->input('is_best_seller')) ? 1 : 0,
+            'is_post_workout' => !empty($this->input('is_post_workout')) ? 1 : 0,
             'foto_menu' => $foto,
         ]);
 
@@ -351,6 +367,8 @@ class AdminTempatController extends Controller
             'karbohidrat' => $this->inputFloat('karbohidrat'),
             'lemak' => $this->inputFloat('lemak'),
             'estimasi_waktu' => (int) $this->inputFloat('estimasi_waktu'),
+            'is_best_seller' => !empty($this->input('is_best_seller')) ? 1 : 0,
+            'is_post_workout' => !empty($this->input('is_post_workout')) ? 1 : 0,
             'foto_menu' => $fotoAkhir,
         ]);
 
@@ -385,7 +403,7 @@ class AdminTempatController extends Controller
         if ($this->input('link_maps') !== '' && !filter_var($this->input('link_maps'), FILTER_VALIDATE_URL)) {
             $errors[] = 'Link Google Maps tidak valid.';
         }
-        foreach (['link_instagram', 'link_grabfood', 'link_shopeefood'] as $field) {
+        foreach (['link_instagram', 'link_grabfood', 'link_shopeefood', 'link_gofood'] as $field) {
             $val = $this->input($field);
             if ($val !== '' && !filter_var($val, FILTER_VALIDATE_URL)) {
                 $errors[] = 'Link ' . str_replace('link_', '', $field) . ' tidak valid.';
