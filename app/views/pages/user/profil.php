@@ -88,7 +88,7 @@ $jk = strtoupper($pengguna['jenis_kelamin']);
 
                     <div class="d-flex gap-2 mt-4 flex-wrap">
                         <button type="submit" class="btn btn-green fw-semibold px-4">
-                            <i class="bi bi-save me-1"></i>Simpan &amp; Hitung Ulang BMI
+                            <i class="bi bi-save me-1"></i>Simpan
                         </button>
                         <a href="<?= BASE_URL ?>/bmi" class="btn btn-soft-green fw-semibold">
                             <i class="bi bi-speedometer2 me-1"></i>Kalkulator BMI
