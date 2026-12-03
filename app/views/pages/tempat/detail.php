@@ -26,29 +26,53 @@ $fmt = fn($v) => rtrim(rtrim(number_format((float) $v, 1), '0'), '.');
 $batasMenu = 4;
 ?>
 <style>
-    /* Header kategori menu */
+    /* Header kategori menu: kartu krem bergaris tegas, senada kartu menu */
     .kategori-header {
-        background: rgba(25, 135, 84, .12);
-        border-left: 5px solid #198754;
+        background: #fffdf5;
+        border: 1.5px solid #14532d;
         border-radius: .6rem;
-        padding: .6rem .9rem;
-    }
-    .kategori-icon {
-        width: 34px;
-        height: 34px;
-        flex: 0 0 34px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: .5rem;
-        background: #198754;
-        color: #fff;
-        font-size: 1rem;
+        box-shadow: 3px 3px 0 rgba(20, 83, 45, .35);
+        padding: .55rem .9rem;
     }
     .kategori-judul {
-        font-size: 1.15rem;
+        font-size: 1.1rem;
         font-weight: 800;
         color: #14532d;
+    }
+
+    /* Filter kategori (chip) */
+    .filter-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        padding: .35rem .85rem;
+        border: 1.5px solid #198754;
+        border-radius: 999px;
+        background: #fff;
+        color: #14532d;
+        font-size: .85rem;
+        font-weight: 600;
+        line-height: 1.2;
+        cursor: pointer;
+        transition: background .15s, color .15s;
+    }
+    .filter-chip:hover {
+        background: rgba(25, 135, 84, .12);
+    }
+    .filter-chip.active {
+        background: #198754;
+        color: #fff;
+    }
+    .filter-chip .filter-count {
+        min-width: 1.4rem;
+        padding: .05rem .4rem;
+        border-radius: 999px;
+        background: rgba(25, 135, 84, .15);
+        font-size: .75rem;
+        text-align: center;
+    }
+    .filter-chip.active .filter-count {
+        background: rgba(255, 255, 255, .25);
     }
 </style>
 <div class="container mt-4 mb-5">
@@ -93,14 +117,8 @@ $batasMenu = 4;
                     <?php endif; ?>
                     <?php if ($tempat['link_shopeefood']): ?>
                         <a href="<?= e($tempat['link_shopeefood']) ?>" target="_blank" rel="noopener"
-                        class="btn btn-outline-success btn-sm">
+                        class="btn btn-orange btn-sm">
                             <i class="bi bi-bag-fill me-1"></i>ShopeeFood
-                        </a>
-                    <?php endif; ?>
-                    <?php if ($tempat['link_gofood']): ?>
-                        <a href="<?= e($tempat['link_gofood']) ?>" target="_blank" rel="noopener"
-                        class="btn btn-success btn-sm">
-                            <i class="bi bi-bag-fill me-1"></i>GoFood
                         </a>
                     <?php endif; ?>
                     <?php if ($tempat['link_maps']): ?>
@@ -129,191 +147,40 @@ $batasMenu = 4;
                     <p class="text-muted small mb-0">Belum ada menu terdaftar.</p>
                 <?php else: ?>
                     <?php
-                    // Kelompokkan menu Best Seller berdasarkan kategori aslinya
-                    $bestSellerGrouped = [];
-                    foreach ($menu as $m) {
-                        if (!empty($m['is_best_seller'])) {
-                            $katBest = $m['nama_kategori'] ?? 'Lainnya';
-                            $bestSellerGrouped[$katBest][] = $m;
-                        }
-                    }
-                    ?>
-
-                    <?php if (!empty($bestSellerGrouped)): ?>
-                        <div class="mb-4 pb-2 border-bottom">
-                            <h6 class="mb-3 text-success fw-bold">
-                                <i class="bi bi-award-fill me-1"></i>Best Seller
-                            </h6>
-
-                            <?php foreach ($bestSellerGrouped as $kategoriBest => $itemsBest): ?>
-                                <div class="mb-3">
-                                    <div class="mb-2 fw-semibold small text-muted">
-                                        <i class="bi bi-tag me-1"></i><?= e($kategoriBest) ?>
-                                        <span class="fw-normal">(<?= count($itemsBest) ?> menu)</span>
-                                    </div>
-                                    <div class="row g-3">
-                                        <?php foreach ($itemsBest as $m): ?>
-                                            <?php
-                                            $rawKalori = $m['kalori'] ?? null;
-                                            $adaKalori = (float) ($m['kalori'] ?? 0) > 0;
-                                            $adaProtein = (float) ($m['protein'] ?? 0) > 0;
-                                            $adaKarbo   = (float) ($m['karbohidrat'] ?? 0) > 0;
-                                            $adaLemak   = (float) ($m['lemak'] ?? 0) > 0;
-                                            $adaWaktu   = (int) ($m['estimasi_waktu'] ?? 0) > 0;
-                                            ?>
-                                            <div class="col-md-6">
-                                                <div class="card-soft h-100 menu-card-trigger"
-                                                    role="button"
-                                                    tabindex="0"
-                                                    style="cursor: pointer;"
-                                                    data-nama="<?= e($m['nama_menu']) ?>"
-                                                    data-kategori="<?= e($m['nama_kategori'] ?? $kategoriBest) ?>"
-                                                    data-harga="<?= e(rupiah($m['harga'])) ?>"
-                                                    data-deskripsi="<?= e($m['deskripsi'] ?? '') ?>"
-                                                    data-gambar="<?= e(img_url($m['foto_menu'], 'menu')) ?>"
-                                                    data-kalori="<?= $adaKalori ? e($fmt($m['kalori']) . ' kkal') : '' ?>"
-                                                    data-protein="<?= $adaProtein ? e($fmt($m['protein']) . ' g') : '' ?>"
-                                                    data-karbohidrat="<?= $adaKarbo ? e($fmt($m['karbohidrat']) . ' g') : '' ?>"
-                                                    data-lemak="<?= $adaLemak ? e($fmt($m['lemak']) . ' g') : '' ?>"
-                                                    data-waktu="<?= $adaWaktu ? e((int) $m['estimasi_waktu'] . ' mnt') : '' ?>">
-                                                    <div class="ratio ratio-16x9">
-                                                        <img src="<?= img_url($m['foto_menu'], 'menu') ?>"
-                                                            alt="<?= e($m['nama_menu']) ?>" class="img-cover" loading="lazy">
-                                                    </div>
-                                                    <div class="card-body py-2">
-                                                        <div class="d-flex justify-content-between align-items-start gap-2">
-                                                            <h6 class="mb-1"><?= e($m['nama_menu']) ?></h6>
-                                                            <span class="tag orange text-nowrap"><?= rupiah($m['harga']) ?></span>
-                                                        </div>
-                                                        <p class="text-muted small mb-2"><?= e(excerpt($m['deskripsi'], 70)) ?></p>
-                                                        <div class="d-flex flex-wrap gap-1 small">
-                                                            <?php if ($adaKalori): ?>
-                                                                <span class="tag orange"><i class="bi bi-fire me-1"></i><?= $fmt($m['kalori']) ?> kkal</span>
-                                                            <?php endif; ?>
-                                                            <?php if ($adaProtein): ?>
-                                                                <span class="tag">P <?= $fmt($m['protein']) ?> g</span>
-                                                            <?php endif; ?>
-                                                            <?php if ($adaKarbo): ?>
-                                                                <span class="tag">K <?= $fmt($m['karbohidrat']) ?> g</span>
-                                                            <?php endif; ?>
-                                                            <?php if ($adaLemak): ?>
-                                                                <span class="tag">L <?= $fmt($m['lemak']) ?> g</span>
-                                                            <?php endif; ?>
-                                                            <?php if ($adaWaktu): ?>
-                                                                <span class="tag gray"><i class="bi bi-clock me-1"></i><?= (int) $m['estimasi_waktu'] ?> mnt</span>
-                                                            <?php endif; ?>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        <?php endforeach; ?>
-                                    </div>
-                                </div>
-                            <?php endforeach; ?>
-                        </div>
-                    <?php endif; ?>
-
-                    <?php
-                    // Kelompokkan menu Post Workout berdasarkan kategori aslinya
-                    $postWorkoutGrouped = [];
-                    foreach ($menu as $m) {
-                        if (!empty($m['is_post_workout'])) {
-                            $katPost = $m['nama_kategori'] ?? 'Lainnya';
-                            $postWorkoutGrouped[$katPost][] = $m;
-                        }
-                    }
-                    ?>
-
-                    <?php if (!empty($postWorkoutGrouped)): ?>
-                        <div class="mb-4 pb-2 border-bottom">
-                            <h6 class="mb-3 text-success fw-bold">
-                                <i class="bi bi-lightning-charge-fill me-1"></i>Post Workout
-                            </h6>
-
-                            <?php foreach ($postWorkoutGrouped as $kategoriPost => $itemsPost): ?>
-                                <div class="mb-3">
-                                    <div class="mb-2 fw-semibold small text-muted">
-                                        <i class="bi bi-tag me-1"></i><?= e($kategoriPost) ?>
-                                        <span class="fw-normal">(<?= count($itemsPost) ?> menu)</span>
-                                    </div>
-                                    <div class="row g-3">
-                                        <?php foreach ($itemsPost as $m): ?>
-                                            <?php
-                                            $adaKalori  = (float) ($m['kalori'] ?? 0) > 0;
-                                            $adaProtein = (float) ($m['protein'] ?? 0) > 0;
-                                            $adaKarbo   = (float) ($m['karbohidrat'] ?? 0) > 0;
-                                            $adaLemak   = (float) ($m['lemak'] ?? 0) > 0;
-                                            $adaWaktu   = (int) ($m['estimasi_waktu'] ?? 0) > 0;
-                                            ?>
-                                            <div class="col-md-6">
-                                                <div class="card-soft h-100 menu-card-trigger"
-                                                    role="button"
-                                                    tabindex="0"
-                                                    style="cursor: pointer;"
-                                                    data-nama="<?= e($m['nama_menu']) ?>"
-                                                    data-kategori="<?= e($m['nama_kategori'] ?? $kategoriPost) ?>"
-                                                    data-harga="<?= e(rupiah($m['harga'])) ?>"
-                                                    data-deskripsi="<?= e($m['deskripsi'] ?? '') ?>"
-                                                    data-gambar="<?= e(img_url($m['foto_menu'], 'menu')) ?>"
-                                                    data-kalori="<?= $adaKalori ? e($fmt($m['kalori']) . ' kkal') : '' ?>"
-                                                    data-protein="<?= $adaProtein ? e($fmt($m['protein']) . ' g') : '' ?>"
-                                                    data-karbohidrat="<?= $adaKarbo ? e($fmt($m['karbohidrat']) . ' g') : '' ?>"
-                                                    data-lemak="<?= $adaLemak ? e($fmt($m['lemak']) . ' g') : '' ?>"
-                                                    data-waktu="<?= $adaWaktu ? e((int) $m['estimasi_waktu'] . ' mnt') : '' ?>">
-                                                    <div class="ratio ratio-16x9">
-                                                        <img src="<?= img_url($m['foto_menu'], 'menu') ?>"
-                                                            alt="<?= e($m['nama_menu']) ?>" class="img-cover" loading="lazy">
-                                                    </div>
-                                                    <div class="card-body py-2">
-                                                        <div class="d-flex justify-content-between align-items-start gap-2">
-                                                            <h6 class="mb-1"><?= e($m['nama_menu']) ?></h6>
-                                                            <span class="tag orange text-nowrap"><?= rupiah($m['harga']) ?></span>
-                                                        </div>
-                                                        <p class="text-muted small mb-2"><?= e(excerpt($m['deskripsi'], 70)) ?></p>
-                                                        <div class="d-flex flex-wrap gap-1 small">
-                                                            <?php if ($adaKalori): ?>
-                                                                <span class="tag orange"><i class="bi bi-fire me-1"></i><?= $fmt($m['kalori']) ?> kkal</span>
-                                                            <?php endif; ?>
-                                                            <?php if ($adaProtein): ?>
-                                                                <span class="tag">P <?= $fmt($m['protein']) ?> g</span>
-                                                            <?php endif; ?>
-                                                            <?php if ($adaKarbo): ?>
-                                                                <span class="tag">K <?= $fmt($m['karbohidrat']) ?> g</span>
-                                                            <?php endif; ?>
-                                                            <?php if ($adaLemak): ?>
-                                                                <span class="tag">L <?= $fmt($m['lemak']) ?> g</span>
-                                                            <?php endif; ?>
-                                                            <?php if ($adaWaktu): ?>
-                                                                <span class="tag gray"><i class="bi bi-clock me-1"></i><?= (int) $m['estimasi_waktu'] ?> mnt</span>
-                                                            <?php endif; ?>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        <?php endforeach; ?>
-                                    </div>
-                                </div>
-                            <?php endforeach; ?>
-                        </div>
-                    <?php endif; ?>
-
-                    <?php
                     // Kelompokkan menu berdasarkan kategori
                     $grouped = [];
                     foreach ($menu as $m) {
                         $kategori = $m['nama_kategori'] ?? 'Lainnya';
                         $grouped[$kategori][] = $m;
                     }
+                    ?>
+
+                    <?php if (count($grouped) > 1): ?>
+                        <!-- Filter kategori -->
+                        <div class="d-flex flex-wrap gap-2 mb-4" role="group" aria-label="Filter kategori menu">
+                            <button type="button" class="filter-chip active" data-filter="semua">
+                                Semua <span class="filter-count"><?= count($menu) ?></span>
+                            </button>
+                            <?php $nChip = 0; foreach ($grouped as $namaKat => $itemKat): $nChip++; ?>
+                                <button type="button" class="filter-chip" data-filter="k<?= $nChip ?>">
+                                    <?= e($namaKat) ?> <span class="filter-count"><?= count($itemKat) ?></span>
+                                </button>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
+
+                    <?php
+                    $noKat = 0;
                     foreach ($grouped as $kategori => $items):
+                        $noKat++;
                         $jumlahItem = count($items);
                         $adaSisa    = $jumlahItem > $batasMenu;
                     ?>
-                        <div class="mb-5 menu-kategori">
-                            <div class="kategori-header d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                        <div class="mb-5 menu-kategori" data-kategori="k<?= $noKat ?>">
+                            <div class="kategori-header d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
                                 <div class="d-flex align-items-center gap-2">
-                                    <span class="kategori-icon"><i class="bi bi-tag-fill"></i></span>
                                     <h6 class="kategori-judul mb-0"><?= e($kategori) ?></h6>
-                                    <span class="tag"><?= $jumlahItem ?> menu</span>
+                                    <span class="tag orange"><?= $jumlahItem ?> menu</span>
                                 </div>
                                 <?php if ($adaSisa): ?>
                                     <button type="button"
@@ -543,6 +410,23 @@ $batasMenu = 4;
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+
+    // ===== Filter kategori (chip di atas daftar menu) =====
+    const chips = document.querySelectorAll('.filter-chip');
+    chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+            const pilih = this.getAttribute('data-filter');
+
+            chips.forEach(function (c) {
+                c.classList.toggle('active', c === chip);
+            });
+
+            document.querySelectorAll('.menu-kategori').forEach(function (blok) {
+                const cocok = pilih === 'semua' || blok.getAttribute('data-kategori') === pilih;
+                blok.classList.toggle('d-none', !cocok);
+            });
+        });
+    });
 
     // ===== Tombol "Lihat semua" / "Tampilkan lebih sedikit" per kategori =====
     document.querySelectorAll('.btn-toggle-menu').forEach(function (btn) {
