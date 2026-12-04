@@ -54,6 +54,8 @@ html {
 
 body {
   position: relative;
+  display: flex;
+  flex-direction: column;
   color: var(--teks);
   font-weight: 400;
   font-size: 1rem;
@@ -447,6 +449,7 @@ a:hover > .brand-icon,
 /* ============ Navbar — Kotak Biasa Full-Width ============ */
 .site-main {
   padding-top: 4.5rem !important;
+  flex: 1 0 auto;
 }
 
 .page-header,
@@ -1169,6 +1172,8 @@ a:hover > .brand-icon,
   background: var(--krem) !important;
   border-top: 2px solid var(--border-ink);
   color: var(--teks);
+  margin-top: auto;
+  flex-shrink: 0;
 }
 
 .site-footer .footer-links a {
@@ -1348,7 +1353,8 @@ a:hover > .brand-icon,
 
 /* ============ ADMIN ============ */
 .admin-body {
-  --font-display: var(--font-heading); /* admin tetap sans-serif */
+  --font-display: var(--font-heading);
+  display: block; /* admin tetap sans-serif */
   min-height: 100vh;
   background-color: var(--krem-2);
   background-image: none;
@@ -1866,4 +1872,30 @@ a:hover > .brand-icon,
 .artikel-content ul li {
   list-style-type: disc !important;
   list-style-position: outside !important;
+}
+
+.article-body ul li,
+.artikel-content ul li {
+  list-style-type: disc !important;
+  list-style-position: outside !important;
+}
+
+/* ============ Perbaikan Sticky Footer ============ */
+body:not(.admin-body) {
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 100vh !important;
+}
+
+body:not(.admin-body) > .site-main {
+  flex: 1 0 auto !important;
+  width: 100%;
+}
+
+.site-footer {
+  background: var(--krem) !important;
+  border-top: 2px solid var(--border-ink);
+  color: var(--teks);
+  margin-top: auto !important;
+  flex-shrink: 0 !important;
 }

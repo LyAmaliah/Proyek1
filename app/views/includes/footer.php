@@ -1,13 +1,13 @@
 <?php
 /**
- * includes/footer.php — Footer Situs + Bootstrap JS Bundle
- * Berlaku untuk layout utama (main) dan dashboard admin.
+- includes/footer.php — Footer Situs + Bootstrap JS Bundle
+- Berlaku untuk layout utama (main) dan dashboard admin.
  */
 ?>
 </main>
 
 <!-- ======================= FOOTER ======================= -->
-<footer class="site-footer bg-white border-top mt-5">
+<footer class="site-footer bg-white border-top" style="margin-top: auto; flex-shrink: 0;">
     <div class="container py-4">
         <div class="row g-4 align-items-start">
             <div class="col-md-4">
