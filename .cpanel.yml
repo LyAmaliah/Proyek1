@@ -1,0 +1,4 @@
+---
+deployment:
+  tasks:
+    - /bin/rsync -av --exclude='.git' --exclude='.cpanel.yml' --exclude='database' --exclude='uploads' --exclude='app/config/config.php' ./ /home/cresiaoe/public_html/Proyek1/
