@@ -428,7 +428,7 @@ $valKalori = function () use ($val, $fmt) {
         document.querySelectorAll('.btn-edit-kategori-menu').forEach(function (btn) {
             btn.addEventListener('click', function () {
                 const id = this.getAttribute('data-id');
-                formEditEl.action = "<?= BASE_URL ?>/admin/tempat/kategori/" + id + "/edit";
+                formEditEl.action = "<?= BASE_URL ?>/admin/tempat/kategori/" + id + "/update";
                 inputNamaEl.value = this.getAttribute('data-nama') || '';
                 inputDeskEl.value = this.getAttribute('data-deskripsi') || '';
 
