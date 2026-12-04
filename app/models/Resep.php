@@ -20,11 +20,10 @@ class Resep extends Model
         $where = [];
         $params = [];
 
-        if ($q !== null && $q !== '') {
-            $where[] = '(r.judul_resep LIKE ? OR r.deskripsi LIKE ? OR r.bahan_bahan LIKE ?)';
-            $params[] = "%$q%";
-            $params[] = "%$q%";
-            $params[] = "%$q%";
+        $keyword = $q !== null ? trim($q) : '';
+        if ($keyword !== '') {
+            $where[] = 'r.judul_resep LIKE ?';
+            $params[] = "%{$keyword}%";
         }
         if ($status !== null && $status !== '') {
             $where[] = 'r.status_publikasi = ?';
@@ -63,8 +62,7 @@ class Resep extends Model
     /** Resep terbaru yang dipublikasikan (beranda). */
     public static function terbaru(int $limit = 3): array
     {
-        return static::cari(null, 'dipublikasikan') === []
-            ? []
-            : array_slice(static::cari(null, 'dipublikasikan'), 0, $limit);
+        $rows = static::cari(null, 'dipublikasikan');
+        return $rows ? array_slice($rows, 0, $limit) : [];
     }
 }
