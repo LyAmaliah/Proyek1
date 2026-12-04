@@ -18,7 +18,7 @@
                 <p class="text-muted small mb-2"><?= e(APP_TAGLINE) ?></p>
                 <p class="small text-muted mb-0">
                     <i class="bi bi-geo-alt me-1"></i>Indramayu, Jawa Barat<br>
-                    <i class="bi bi-envelope me-1"></i>halo@healthyhabit.test
+                    <i class="bi bi-envelope me-1"></i>halohealthyhabit@gmail.com
                 </p>
             </div>
             <div class="col-6 col-md-2">
