@@ -244,7 +244,7 @@ $valKalori = function () use ($val, $fmt) {
                         <input class="form-check-input" type="checkbox" id="is_post_workout" name="is_post_workout"
                             value="1" <?= !empty($val('is_post_workout', 0)) ? 'checked' : '' ?>>
                         <label class="form-check-label small fw-semibold" for="is_post_workout">
-                            Tandai sebagai Menu Light Post Workout
+                            Tandai sebagai Menu Post Workout
                         </label>
                     </div>
                     <div class="form-text">Akan ditampilkan di bagian Menu Light Post Workout sesuai kategorinya.</div>
