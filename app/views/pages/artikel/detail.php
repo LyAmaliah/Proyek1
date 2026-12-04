@@ -24,6 +24,40 @@
                 $isi = preg_replace('/<script\b[^>]*>.*?<\/script>/is', '', $isi);
                 $isi = strip_tags($isi, '<p><br><h2><h3><strong><b><em><i><u><ul><ol><li><a>');
 
+                $polaSubjudul = [
+                    '/^(apa itu|apa saja|mengapa|kenapa|bagaimana|kapan|siapa)\b/iu',
+                    '/^(jenis|jenis-jenis|tipe|macam|macam-macam)\b/iu',
+                    '/^(penyebab|faktor risiko|gejala|tanda|dampak|manfaat)\b/iu',
+                    '/^(cara|langkah|tips|saran|pencegahan|pengobatan|penanganan)\b/iu',
+                    '/^(ringkasan|kesimpulan|catatan|penutup)\b/iu',
+                ];
+
+                $apakahSubjudul = function (string $teks) use ($polaSubjudul): bool {
+                    $teks = trim($teks);
+                    if ($teks === '') {
+                        return false;
+                    }
+                    // Abaikan butir daftar bernomor/bullet
+                    if (preg_match('/^(\d+[.)]|[-•*])\s/u', $teks)) {
+                        return false;
+                    }
+                    // Batasi panjang agar paragraf panjang tidak ikut ke-bold
+                    if (mb_strlen($teks, 'UTF-8') > 110) {
+                        return false;
+                    }
+                    if (str_ends_with($teks, '?') || str_ends_with($teks, ':')) {
+                        return true;
+                    }
+                    if (!str_ends_with($teks, '.')) {
+                        foreach ($polaSubjudul as $regex) {
+                            if (preg_match($regex, $teks)) {
+                                return true;
+                            }
+                        }
+                    }
+                    return false;
+                };
+
                 // Jika isi berupa teks polos (tanpa tag paragraf/daftar), jadikan paragraf
                 if (trim($isi) !== '' && !preg_match('/<(p|br|h2|h3|ul|ol|li)\b/i', $isi)) {
                     $bagian = preg_split('/\R+/', trim($isi), -1, PREG_SPLIT_NO_EMPTY);
@@ -35,9 +69,18 @@
                     $isi = '';
                     foreach ($bagian as $b) {
                         $b = trim($b);
-                        // Baris berawalan nomor/butir (1. 2. 3) atau - • *) dirapatkan jaraknya
-                        $kelas = preg_match('/^(\d+[.)]|[-•*])\s/u', $b) ? ' class="item-daftar"' : '';
-                        $isi .= "<p$kelas>$b</p>";
+                        $isDaftar = (bool) preg_match('/^(\d+[.)]|[-•*])\s/u', $b);
+                        $kelasList = [];
+                        if ($isDaftar) {
+                            $kelasList[] = 'item-daftar';
+                        }
+                        if ($apakahSubjudul($b)) {
+                            $kelasList[] = 'mt-3 mb-1';
+                            $isi .= '<p class="' . implode(' ', $kelasList) . '"><strong>' . e($b) . '</strong></p>';
+                        } else {
+                            $attrClass = $kelasList ? ' class="' . implode(' ', $kelasList) . '"' : '';
+                            $isi .= '<p' . $attrClass . '>' . e($b) . '</p>';
+                        }
                     }
                 }
                 ?>

@@ -491,189 +491,70 @@ a:hover > .brand-icon,
   border: 0;
 }
 
-@media (min-width: 992px) {
-  .site-header .navbar-collapse {
-    background: transparent !important;
-    box-shadow: none !important;
-    border: 0;
-  }
-}
-
-.site-header .container,
-.site-header .container-fluid {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding-left: 0.75rem;
-  padding-right: 0.75rem;
-}
-
-.site-header .navbar {
-  padding-top: 0.15rem;
-  padding-bottom: 0.15rem;
-}
-
-.site-header .navbar-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  padding: 0.1rem 0.35rem 0.1rem 0;
-  margin-right: 0.75rem;
-}
-
-.site-header .brand-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 6px;
-  background: var(--oranye);
-}
-
-.site-header .nav-link {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  color: var(--teks);
-  font-family: var(--font-heading);
-  font-size: 0.9rem;
-  font-weight: 600;
-  padding: 0.48rem 1rem;
-  border-radius: 6px;
-  white-space: nowrap;
-  transition:
-    background 0.28s var(--ease),
-    color 0.25s var(--ease);
-}
-
-.site-header .nav-link:hover {
-  color: var(--hijau-dark);
-  background: var(--krem-2);
-}
-
-.site-header .nav-link.active {
-  color: var(--putih);
-  font-weight: 600;
-  background: var(--hijau-dark);
-}
-
-.site-header .nav-link.active::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: 3px;
-  width: 14px;
-  height: 3px;
-  margin-left: -7px;
-  border-radius: 2px;
-  background: var(--lime);
-  animation: dotBlink 2.4s ease-in-out infinite;
-}
-
-.site-header .dropdown-menu {
-  display: block;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translateY(-6px) scale(0.97);
-  transform-origin: top right;
-  background: var(--krem);
-  border: 1.5px solid var(--border-ink);
-  border-radius: 6px;
-  box-shadow: 4px 4px 0 var(--border-ink);
-  padding: 0.45rem;
-  margin-top: 0.55rem;
-  transition:
-    opacity 0.24s var(--ease),
-    transform 0.32s var(--spring),
-    visibility 0.24s var(--ease);
-}
-
-.site-header .dropdown-menu.show {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: translateY(0) scale(1);
-}
-
-.site-header .dropdown-item {
-  border-radius: 4px;
-  font-size: 0.9rem;
-  color: var(--teks);
-}
-
-.site-header .dropdown-item:hover {
-  background: var(--lime);
-  color: var(--teks);
-}
-
 @media (max-width: 991.98px) {
   .site-header {
     border-radius: 0 !important;
     padding: 0.35rem 0.75rem !important;
   }
+
   .site-header:hover {
     transform: none !important;
   }
+
   .site-header .navbar {
     padding-top: 0;
     padding-bottom: 0;
     min-height: 42px;
   }
+
   .site-header .navbar-brand {
     padding: 0;
     margin-right: 0.45rem;
   }
+
   .site-header .brand-icon {
     width: 32px;
     height: 32px;
     font-size: 0.9rem;
   }
+
   .site-header .navbar-toggler {
     padding: 0.3rem 0.52rem;
     border-radius: 6px;
     border: 1.5px solid var(--border-ink);
     background: var(--krem-2);
   }
-  .site-header .navbar-collapse {
-    position: fixed;
-    top: 62px;
-    right: 12px;
-    left: auto;
-    width: min(255px, calc(100vw - 24px));
-    max-height: calc(100vh - 80px);
-    overflow-y: auto;
+
+  .site-header .navbar-collapse,
+  .site-header .navbar-collapse.collapse,
+  .site-header .navbar-collapse.collapse.show {
+    position: static !important;
+    inset: auto !important;
+    top: auto !important;
+    right: auto !important;
+    left: auto !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+    overflow-x: visible !important;
+    overflow-y: visible !important;
     z-index: 1050;
-    padding: 0.6rem;
+    padding: 0.65rem;
+    margin-top: 0.5rem;
     border-radius: 6px;
     background: var(--krem) !important;
     border: 1.5px solid var(--border-ink) !important;
-    box-shadow: 5px 5px 0 var(--border-ink) !important;
+    box-shadow: 4px 4px 0 var(--border-ink) !important;
   }
-  .site-header .navbar-collapse.collapsing {
-    display: block !important;
-    height: auto !important;
-    overflow: hidden !important;
-    opacity: 0;
-    transform: translateX(18px) translateY(-6px) scale(0.97);
-    transition:
-      opacity 0.22s var(--ease),
-      transform 0.34s var(--spring) !important;
-  }
-  .site-header .navbar-collapse.collapse:not(.show) {
-    display: none;
-  }
-  .site-header .navbar-collapse.collapse.show {
-    display: block;
-    opacity: 1;
-    transform: translateX(0) translateY(0) scale(1);
-    transition:
-      opacity 0.24s var(--ease),
-      transform 0.36s var(--spring);
-  }
+
   .site-header .navbar-nav {
     gap: 0.2rem;
     align-items: stretch;
     margin-bottom: 0.45rem !important;
   }
+
   .site-header .nav-link {
     width: 100%;
     justify-content: flex-start;
@@ -681,11 +562,52 @@ a:hover > .brand-icon,
     padding: 0.48rem 0.78rem;
     font-size: 0.88rem;
   }
+
   .site-header .nav-link.active::after {
     left: 14px;
     bottom: 4px;
     margin-left: 0;
   }
+
+  .site-header .navbar-collapse .d-flex {
+    width: 100%;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-end !important;
+  }
+
+  .site-header .navbar-collapse .dropdown {
+    position: relative !important;
+    width: 100% !important;
+  }
+
+  .site-header .navbar-collapse .dropdown > .btn {
+    width: 100% !important;
+    justify-content: space-between !important;
+  }
+
+  .site-header .dropdown-menu,
+  .site-header .dropdown-menu.dropdown-menu-end,
+  .site-header .dropdown-menu.show,
+  .site-header .dropdown-menu.dropdown-menu-end.show {
+    position: static !important;
+    inset: auto !important;
+    top: auto !important;
+    left: 0 !important;
+    right: auto !important;
+    transform: none !important;
+    float: none !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    margin-top: 0.4rem !important;
+    box-shadow: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    text-align: left;
+  }
+
   .site-header .navbar-collapse .btn {
     padding: 0.45rem 0.7rem;
     font-size: 0.82rem;
@@ -698,11 +620,6 @@ a:hover > .brand-icon,
   .site-header {
     top: 0 !important;
     width: 100% !important;
-  }
-  .site-header .navbar-collapse {
-    top: 58px;
-    right: 8px;
-    width: min(245px, calc(100vw - 16px));
   }
 }
 
