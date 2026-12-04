@@ -315,6 +315,7 @@ class AdminTempatController extends Controller
             'estimasi_waktu' => (int) $this->inputFloat('estimasi_waktu'),
             'is_best_seller' => !empty($this->input('is_best_seller')) ? 1 : 0,
             'is_post_workout' => !empty($this->input('is_post_workout')) ? 1 : 0,
+            'is_pre_workout' => !empty($this->input('is_pre_workout')) ? 1 : 0,
             'foto_menu' => $foto,
         ]);
 
@@ -372,6 +373,7 @@ class AdminTempatController extends Controller
             'estimasi_waktu' => (int) $this->inputFloat('estimasi_waktu'),
             'is_best_seller' => !empty($this->input('is_best_seller')) ? 1 : 0,
             'is_post_workout' => !empty($this->input('is_post_workout')) ? 1 : 0,
+            'is_pre_workout' => !empty($this->input('is_pre_workout')) ? 1 : 0,
             'foto_menu' => $fotoAkhir,
         ]);
 
