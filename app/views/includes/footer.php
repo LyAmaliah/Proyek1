@@ -36,7 +36,6 @@
                     <li class="mb-2"><a href="<?= BASE_URL ?>/auth/register">Registrasi</a></li>
                     <li class="mb-2"><a href="<?= BASE_URL ?>/auth/login">Login</a></li>
                     <li class="mb-2"><a href="<?= BASE_URL ?>/profil">Profil &amp; BMI</a></li>
-                    <li class="mb-2"><a href="<?= BASE_URL ?>/admin/login">Login Admin</a></li>
                 </ul>
             </div>
 
