@@ -1,6 +1,6 @@
 <?php
 /**
- * Controller autentikasi — Single Login Form (deteksi role otomatis).
+ - Controller autentikasi — Single Login Form (deteksi role otomatis).
  */
 class AuthController extends Controller
 {
@@ -8,11 +8,12 @@ class AuthController extends Controller
     {
         if (Auth::check()) {
             $user = Auth::user();
-            $this->redirect($user['role'] === 'admin' ? BASE_URL . '/admin' : BASE_URL . '/profil');
+            // Diubah dari '/profil' ke '/'
+            $this->redirect($user['role'] === 'admin' ? BASE_URL . '/admin' : BASE_URL . '/');
         }
         $this->view('auth/login', [
             'pageTitle' => 'Masuk',
-            'activeNav'  => 'login',
+            'activeNav' => 'login',
         ]);
     }
 
@@ -34,7 +35,8 @@ class AuthController extends Controller
                 $this->redirect(BASE_URL . '/admin');
             }
             set_flash('success', 'Selamat datang, ' . e($user['nama_lengkap']) . '!');
-            $this->redirect(BASE_URL . '/profil');
+            // Diubah dari '/profil' ke '/' agar langsung ke Beranda
+            $this->redirect(BASE_URL . '/');
         }
 
         set_flash('danger', 'Username atau password salah.');
@@ -47,24 +49,25 @@ class AuthController extends Controller
     {
         if (Auth::check()) {
             $user = Auth::user();
-            $this->redirect($user['role'] === 'admin' ? BASE_URL . '/admin' : BASE_URL . '/profil');
+            // Diubah dari '/profil' ke '/'
+            $this->redirect($user['role'] === 'admin' ? BASE_URL . '/admin' : BASE_URL . '/');
         }
         $this->view('auth/register', [
             'pageTitle' => 'Daftar',
-            'activeNav'  => 'register',
+            'activeNav' => 'register',
         ]);
     }
 
     public function doRegister(): void
     {
-        $nama      = $this->input('nama_lengkap');
-        $username  = $this->input('username');
-        $password  = (string) ($_POST['password'] ?? '');
-        $confirm   = (string) ($_POST['password_confirm'] ?? '');
-        $berat     = $this->inputFloat('berat_badan');
-        $tinggi    = $this->inputFloat('tinggi_badan');
-        $umur      = (int) $this->inputFloat('umur');
-        $jk        = $this->input('jenis_kelamin');
+        $nama     = $this->input('nama_lengkap');
+        $username = $this->input('username');
+        $password = (string) ($_POST['password'] ?? '');
+        $confirm  = (string) ($_POST['password_confirm'] ?? '');
+        $berat    = $this->inputFloat('berat_badan');
+        $tinggi   = $this->inputFloat('tinggi_badan');
+        $umur     = (int) $this->inputFloat('umur');
+        $jk       = $this->input('jenis_kelamin');
 
         $errors = [];
         if ($nama === '' || mb_strlen($nama) < 3) {
