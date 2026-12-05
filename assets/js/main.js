@@ -201,3 +201,23 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 });
+
+// Burger (layar kecil): saat menu dibuka, dropdown akun ikut terbuka.
+// Bisa ditutup lagi dengan klik tombol nama pengguna.
+document.addEventListener('DOMContentLoaded', function () {
+  var nav = document.getElementById('navUtama');
+  if (!nav || typeof bootstrap === 'undefined') return;
+
+  var toggle = nav.querySelector('[data-bs-toggle="dropdown"]');
+  if (!toggle) return; // belum login: tidak ada dropdown
+
+  nav.addEventListener('shown.bs.collapse', function () {
+    if (window.matchMedia('(max-width: 991.98px)').matches) {
+      bootstrap.Dropdown.getOrCreateInstance(toggle).show();
+    }
+  });
+
+  nav.addEventListener('hide.bs.collapse', function () {
+    bootstrap.Dropdown.getOrCreateInstance(toggle).hide();
+  });
+});
