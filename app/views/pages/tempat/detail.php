@@ -116,7 +116,15 @@ foreach (($menu ?? []) as $itemMenu) {
         $preWorkoutGrouped[$katAsli][] = $itemMenu;
     }
 }
-?>
+
+$telepon = trim((string) ($tempat['telepon'] ?? ''));
+$teleponHref = preg_replace('/[^0-9+]/', '', $telepon);
+
+$whatsappRaw = trim((string) ($tempat['whatsapp'] ?? ''));
+$whatsappDigits = preg_replace('/\D+/', '', $whatsappRaw);
+if ($whatsappDigits !== '' && strpos($whatsappDigits, '0') === 0) {
+    $whatsappDigits = '62' . substr($whatsappDigits, 1);
+}?>
 <div class="container mt-4 mb-5">
 
     <!-- ===== Header tempat ===== -->
@@ -139,25 +147,40 @@ foreach (($menu ?? []) as $itemMenu) {
 
                 <h1 class="h2 mb-3"><?= e($tempat['nama_tempat']) ?></h1>
                 <p class="text-muted mb-2"><i class="bi bi-geo-alt-fill text-success me-2"></i><?= e($tempat['alamat']) ?></p>
-                <?php if ($tempat['kontak']): ?>
-                    <p class="text-muted mb-2"><i class="bi bi-telephone-fill text-success me-2"></i><?= e($tempat['kontak']) ?></p>
-                <?php endif; ?>
-                <p class="mb-3"><?= nl2br(e($tempat['deskripsi'])) ?></p>
+                <?php if ($telepon !== ''): ?>
+                    <p class="text-muted mb-2">
+                        <i class="bi bi-telephone-fill text-success me-2"></i>
+                        <button type="button"
+                            class="btn btn-link p-0 align-baseline text-decoration-none text-muted btn-salin-telepon"
+                            data-telepon="<?= e($telepon) ?>"
+                            title="Klik untuk menyalin nomor telepon">
+                            <?= e($telepon) ?>
+                        </button>
+                    </p>
+                <?php endif; ?>                <?php if ($whatsappDigits !== ''): ?>
+                    <p class="text-muted mb-2">
+                        <i class="bi bi-whatsapp text-success me-2"></i>
+                        <a href="https://wa.me/<?= e($whatsappDigits) ?>" target="_blank" rel="noopener"
+                            class="text-decoration-none text-success fw-semibold">
+                            WhatsApp
+                        </a>
+                    </p>
+                <?php endif; ?>                <p class="mb-3"><?= nl2br(e($tempat['deskripsi'])) ?></p>
 
                 <div class="d-flex gap-2 flex-wrap">
-                    <?php if ($tempat['link_instagram']): ?>
+                    <?php if (!empty($tempat['link_instagram'])): ?>
                         <a href="<?= e($tempat['link_instagram']) ?>" target="_blank" rel="noopener"
                         class="btn btn-outline-success btn-sm">
                             <i class="bi bi-instagram me-1"></i>Instagram
                         </a>
                     <?php endif; ?>
-                    <?php if ($tempat['link_grabfood']): ?>
+                    <?php if (!empty($tempat['link_grabfood'])): ?>
                         <a href="<?= e($tempat['link_grabfood']) ?>" target="_blank" rel="noopener"
                         class="btn btn-success btn-sm">
                             <i class="bi bi-bag-fill me-1"></i>GrabFood
                         </a>
                     <?php endif; ?>
-                    <?php if ($tempat['link_shopeefood']): ?>
+                    <?php if (!empty($tempat['link_shopeefood'])): ?>
                         <a href="<?= e($tempat['link_shopeefood']) ?>" target="_blank" rel="noopener"
                         class="btn btn-outline-success btn-sm">
                             <i class="bi bi-bag-fill me-1"></i>ShopeeFood
@@ -170,7 +193,7 @@ foreach (($menu ?? []) as $itemMenu) {
                         <i class="bi bi-bag-fill me-1"></i>GoFood
                     </a>
                     <?php endif; ?>
-                    <?php if ($tempat['link_maps']): ?>
+                    <?php if (!empty($tempat['link_maps'])): ?>
                         <a href="<?= e($tempat['link_maps']) ?>" target="_blank" rel="noopener"
                         class="btn btn-green fw-semibold btn-sm">
                             <i class="bi bi-geo-alt me-1"></i>Buka di Google Maps
@@ -539,6 +562,54 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     });
+
+// ===== Salin nomor telepon ke clipboard langsung tanpa pop-up =====
+    document.querySelectorAll('.btn-salin-telepon').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const nomor = this.getAttribute('data-telepon') || '';
+            if (!nomor) return;
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(nomor).catch(function () {
+                    salinFallback(nomor);
+                });
+            } else {
+                salinFallback(nomor);
+            }
+        });
+    });
+
+    function salinFallback(teks) {
+        const temp = document.createElement('textarea');
+        temp.value = teks;
+        temp.setAttribute('readonly', '');
+        temp.style.position = 'fixed';
+        temp.style.left = '-9999px';
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+            document.execCommand('copy');
+        } catch (err) {
+            // Abaikan jika gagal
+        }
+        document.body.removeChild(temp);
+    }
+    function salinFallback(teks, callback) {
+        const temp = document.createElement('textarea');
+        temp.value = teks;
+        temp.setAttribute('readonly', '');
+        temp.style.position = 'fixed';
+        temp.style.left = '-9999px';
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+            document.execCommand('copy');
+            if (typeof callback === 'function') callback();
+        } catch (err) {
+            // Abaikan jika gagal
+        }
+        document.body.removeChild(temp);
+    }
 
     // ===== Modal detail menu =====
     const modalEl = document.getElementById('modalDetailMenu');

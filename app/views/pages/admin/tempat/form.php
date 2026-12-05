@@ -41,13 +41,31 @@ $val = fn(string $k, $default = '') => $tempat[$k] ?? ($_POST[$k] ?? $default);
                     placeholder="Gambaran singkat tempat & konsep kulinernya…"><?= e($val('deskripsi')) ?></textarea>
             </div>
 
-            <div class="row g-3">
+            <div class="row g-3 mb-3">
                 <div class="col-md-6">
-                    <label for="kontak" class="form-label fw-semibold">Kontak (Telepon/WA)</label>
-                    <input type="text" class="form-control" id="kontak" name="kontak" value="<?= e($val('kontak')) ?>"
-                        placeholder="mis. 0812-3456-7890">
+                    <label for="telepon" class="form-label fw-semibold">
+                        <i class="bi bi-telephone me-1"></i>Telepon
+                    </label>
+                    <input type="text" class="form-control" id="telepon" name="telepon"
+                        value="<?= e($val('telepon')) ?>" placeholder="mis. 0812-3456-7890">
                 </div>
+
                 <div class="col-md-6">
+                    <label for="whatsapp" class="form-label fw-semibold">
+                        <i class="bi bi-whatsapp text-success me-1"></i>WhatsApp
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white">
+                            <i class="bi bi-whatsapp text-success"></i>
+                        </span>
+                        <input type="text" class="form-control" id="whatsapp" name="whatsapp"
+                            value="<?= e($val('whatsapp')) ?>" placeholder="mis. 6281234567890">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-12">
                     <label for="link_maps" class="form-label fw-semibold">Link Google Maps</label>
                     <input type="url" class="form-control" id="link_maps" name="link_maps"
                         value="<?= e($val('link_maps')) ?>" placeholder="https://maps.app.goo.gl/…">
