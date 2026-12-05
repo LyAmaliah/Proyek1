@@ -109,22 +109,19 @@ class AdminTempatController extends Controller
             foreach ($errors as $err) {
                 set_flash('danger', $err);
             }
-            $this->redirect(BASE_URL . '/admin/tempat/' . $id . '/edit');
+            $this->redirect(BASE_URL . '/admin/tempat/' . (int) $id . '/edit');
         }
 
         $hapusFoto = $this->input('hapus_foto_tempat') === '1';
 
         $fotoTempatAkhir = $tempat['foto_tempat'];
         if ($fotoTempatBaru) {
-            // Ganti foto: hapus file lama, pakai file baru
             delete_image($tempat['foto_tempat'], 'tempat');
             $fotoTempatAkhir = $fotoTempatBaru;
         } elseif ($hapusFoto) {
-            // Hapus foto: hapus file fisik & set kolom jadi NULL
             delete_image($tempat['foto_tempat'], 'tempat');
             $fotoTempatAkhir = null;
         }
-        // Jika tidak ada file baru & tidak dicentang: foto lama dipertahankan
 
         Tempat::update((int) $id, [
             'nama_tempat' => $this->input('nama_tempat'),
@@ -149,7 +146,6 @@ class AdminTempatController extends Controller
 
         $tempat = Tempat::find((int) $id);
         if ($tempat) {
-            // Hapus seluruh menu beserta fotonya
             foreach (Menu::byTempat((int) $id) as $menu) {
                 delete_image($menu['foto_menu'], 'menu');
             }
@@ -163,19 +159,34 @@ class AdminTempatController extends Controller
 
     /* ==================== MENU (SUB-TEMPAT) ==================== */
 
+    private function resolveIdTempat(string $id): int
+    {
+        $idInt = (int) $id;
+        if ($idInt > 0) {
+            return $idInt;
+        }
+        return (int) $this->input('id_tempat');
+    }
+
+    private function urlMenu(int $idTempat, string $suffix = ''): string
+    {
+        return BASE_URL . '/admin/tempat/' . $idTempat . '/menu' . $suffix;
+    }
+
     /** Halaman kelola menu untuk 1 tempat. */
     public function menu(string $id): void
     {
         Auth::requireAdmin();
 
-        $tempat = Tempat::find((int) $id);
+        $idTempat = $this->resolveIdTempat($id);
+        $tempat = Tempat::find($idTempat);
         if (!$tempat) {
             set_flash('danger', 'Tempat tidak ditemukan.');
             $this->redirect(BASE_URL . '/admin/tempat');
         }
 
         $q = trim((string) $this->input('q'));
-        $menuList = Menu::byTempat((int) $id);
+        $menuList = Menu::byTempat($idTempat);
 
         if ($q !== '') {
             $needle = mb_strtolower($q);
@@ -197,12 +208,14 @@ class AdminTempatController extends Controller
             'kategori' => MenuCategory::semua(),
         ], 'admin');
     }
+
     /* ==================== KATEGORI MENU ==================== */
 
     public function storeKategoriMenu(): void
     {
         Auth::requireAdmin();
 
+        $idTempat = $this->resolveIdTempat('');
         $nama = $this->input('nama_kategori');
         if ($nama === '' || mb_strlen($nama) < 2) {
             set_flash('danger', 'Nama kategori minimal 2 karakter.');
@@ -224,17 +237,19 @@ class AdminTempatController extends Controller
                 set_flash('success', "Kategori '$nama' berhasil ditambahkan.");
             }
         }
-        $this->redirect(BASE_URL . '/admin/tempat');
+
+        $this->redirect($idTempat > 0 ? $this->urlMenu($idTempat) : BASE_URL . '/admin/tempat');
     }
 
     public function updateKategoriMenu(string $id): void
     {
         Auth::requireAdmin();
 
+        $idTempat = $this->resolveIdTempat('');
         $kategori = MenuCategory::find((int) $id);
         if (!$kategori) {
             set_flash('danger', 'Kategori tidak ditemukan.');
-            $this->redirect(BASE_URL . '/admin/tempat');
+            $this->redirect($idTempat > 0 ? $this->urlMenu($idTempat) : BASE_URL . '/admin/tempat');
         }
 
         $nama = $this->input('nama_kategori');
@@ -258,13 +273,15 @@ class AdminTempatController extends Controller
                 set_flash('success', 'Kategori berhasil diperbarui.');
             }
         }
-        $this->redirect(BASE_URL . '/admin/tempat');
+
+        $this->redirect($idTempat > 0 ? $this->urlMenu($idTempat) : BASE_URL . '/admin/tempat');
     }
 
     public function destroyKategoriMenu(string $id): void
     {
         Auth::requireAdmin();
 
+        $idTempat = $this->resolveIdTempat('');
         $kategori = MenuCategory::find((int) $id);
         if ($kategori) {
             MenuCategory::delete((int) $id);
@@ -272,14 +289,16 @@ class AdminTempatController extends Controller
         } else {
             set_flash('danger', 'Kategori tidak ditemukan.');
         }
-        $this->redirect(BASE_URL . '/admin/tempat');
+
+        $this->redirect($idTempat > 0 ? $this->urlMenu($idTempat) : BASE_URL . '/admin/tempat');
     }
 
     public function storeMenu(string $id): void
     {
         Auth::requireAdmin();
 
-        if (!Tempat::find((int) $id)) {
+        $idTempat = $this->resolveIdTempat($id);
+        if (!Tempat::find($idTempat)) {
             set_flash('danger', 'Tempat tidak ditemukan.');
             $this->redirect(BASE_URL . '/admin/tempat');
         }
@@ -296,14 +315,14 @@ class AdminTempatController extends Controller
             foreach ($errors as $err) {
                 set_flash('danger', $err);
             }
-            $this->redirect(BASE_URL . '/admin/tempat/' . $id . '/menu');
+            $this->redirect($this->urlMenu($idTempat));
         }
 
         $rawKalori = str_replace(',', '.', trim((string) ($_POST['kalori'] ?? '')));
         $kaloriSimpan = ($rawKalori === '') ? null : (float) $rawKalori;
 
         Menu::insert([
-            'id_tempat' => (int) $id,
+            'id_tempat' => $idTempat,
             'id_kategori_menu' => $this->input('id_kategori_menu') !== '' ? (int) $this->input('id_kategori_menu') : null,
             'nama_menu' => $this->input('nama_menu'),
             'deskripsi' => $this->input('deskripsi'),
@@ -320,7 +339,7 @@ class AdminTempatController extends Controller
         ]);
 
         set_flash('success', 'Menu berhasil ditambahkan.');
-        $this->redirect(BASE_URL . '/admin/tempat/' . $id . '/menu');
+        $this->redirect($this->urlMenu($idTempat));
     }
 
     public function updateMenu(string $id, string $menu): void
@@ -328,11 +347,17 @@ class AdminTempatController extends Controller
         Auth::requireAdmin();
 
         $row = Menu::find((int) $menu);
-        if (!$row || (int) $row['id_tempat'] !== (int) $id) {
-            set_flash('danger', 'Menu tidak ditemukan.');
-            $this->redirect(BASE_URL . '/admin/tempat/' . $id . '/menu');
+        $idTempat = $this->resolveIdTempat($id);
+        if ($idTempat <= 0 && $row) {
+            $idTempat = (int) $row['id_tempat'];
         }
 
+        if (!$row || ($idTempat > 0 && (int) $row['id_tempat'] !== $idTempat)) {
+            set_flash('danger', 'Menu tidak ditemukan.');
+            $this->redirect($idTempat > 0 ? $this->urlMenu($idTempat) : BASE_URL . '/admin/tempat');
+        }
+
+        $idTempat = (int) $row['id_tempat'];
         $errors = $this->validasiMenu();
         $fotoBaru = null;
         try {
@@ -345,28 +370,28 @@ class AdminTempatController extends Controller
             foreach ($errors as $err) {
                 set_flash('danger', $err);
             }
-            $this->redirect(BASE_URL . '/admin/tempat/' . $id . '/menu?edit=' . $menu);
+            $this->redirect($this->urlMenu($idTempat, '?edit=' . (int) $menu));
         }
 
         $fotoAkhir = $row['foto_menu'];
         $hapusFoto = $this->input('hapus_foto_menu') === '1';
         if ($fotoBaru) {
-            // Ganti foto: hapus file lama, pakai file baru
             delete_image($row['foto_menu'], 'menu');
             $fotoAkhir = $fotoBaru;
         } elseif ($hapusFoto) {
-            // Hapus foto: hapus file fisik & set kolom jadi NULL
             delete_image($row['foto_menu'], 'menu');
             $fotoAkhir = null;
         }
-        // Jika tidak ada file baru & tidak dicentang: foto lama dipertahankan
+
+        $rawKalori = str_replace(',', '.', trim((string) ($_POST['kalori'] ?? '')));
+        $kaloriSimpan = ($rawKalori === '') ? null : (float) $rawKalori;
 
         Menu::update((int) $menu, [
             'id_kategori_menu' => $this->input('id_kategori_menu') !== '' ? (int) $this->input('id_kategori_menu') : null,
             'nama_menu' => $this->input('nama_menu'),
             'deskripsi' => $this->input('deskripsi'),
             'harga' => (int) $this->inputFloat('harga'),
-            'kalori' => $this->inputFloat('kalori'),
+            'kalori' => $kaloriSimpan,
             'protein' => $this->inputFloat('protein'),
             'karbohidrat' => $this->inputFloat('karbohidrat'),
             'lemak' => $this->inputFloat('lemak'),
@@ -378,7 +403,7 @@ class AdminTempatController extends Controller
         ]);
 
         set_flash('success', 'Menu berhasil diperbarui.');
-        $this->redirect(BASE_URL . '/admin/tempat/' . $id . '/menu');
+        $this->redirect($this->urlMenu($idTempat));
     }
 
     public function destroyMenu(string $id, string $menu): void
@@ -386,12 +411,18 @@ class AdminTempatController extends Controller
         Auth::requireAdmin();
 
         $row = Menu::find((int) $menu);
-        if ($row && (int) $row['id_tempat'] === (int) $id) {
+        $idTempat = $this->resolveIdTempat($id);
+        if ($idTempat <= 0 && $row) {
+            $idTempat = (int) $row['id_tempat'];
+        }
+
+        if ($row && (int) $row['id_tempat'] === $idTempat) {
             delete_image($row['foto_menu'], 'menu');
             Menu::delete((int) $menu);
             set_flash('success', 'Menu berhasil dihapus.');
         }
-        $this->redirect(BASE_URL . '/admin/tempat/' . $id . '/menu');
+
+        $this->redirect($idTempat > 0 ? $this->urlMenu($idTempat) : BASE_URL . '/admin/tempat');
     }
 
     /* ==================== VALIDASI ==================== */
@@ -427,8 +458,6 @@ class AdminTempatController extends Controller
             $errors[] = 'Harga harus angka ≥ 0.';
         }
 
-        // Kalori, protein, karbo, lemak, dan estimasi waktu BOLEH kosong.
-        // Kalau diisi, harus angka ≥ 0.
         $labelGizi = [
             'kalori' => 'kalori',
             'protein' => 'protein',
@@ -439,7 +468,7 @@ class AdminTempatController extends Controller
         foreach ($labelGizi as $field => $label) {
             $raw = trim((string) ($_POST[$field] ?? ''));
             if ($raw === '') {
-                continue; // kosong = diperbolehkan
+                continue;
             }
             $raw = str_replace(',', '.', $raw);
             if (!is_numeric($raw) || (float) $raw < 0) {
