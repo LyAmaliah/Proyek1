@@ -2019,3 +2019,26 @@ body {
   line-height: 1;
 }
 
+/* ============ RESPONSIF MOBILE / TABLET (tidak mengubah desktop) ============ */
+@media (max-width: 991.98px) {
+  .admin-sidebar {
+    transform: translateX(-100%);
+    z-index: 1040;            /* di atas backdrop */
+    width: 250px;
+  }
+  .admin-sidebar.show {
+    transform: translateX(0);
+  }
+  .admin-main {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 767.98px) {
+  html { font-size: 85%; }    /* setara zoom ±85%, ubah ke 80% kalau mau lebih kecil */
+
+  .stat-card { padding: 0.7rem 0.6rem; gap: 0.5rem; }
+  .stat-icon { width: 34px; height: 34px; flex: 0 0 34px; font-size: 1rem; }
+  .stat-card .stat-num { font-size: 1.1rem; }
+  .stat-card .stat-label { font-size: 0.72rem; }
+}
