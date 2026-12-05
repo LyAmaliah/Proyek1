@@ -1409,7 +1409,7 @@ a:hover > .brand-icon,
 }
 
 .sidebar-nav {
-  flex: 1 0 auto;
+  flex: 0 0 auto;
 }
 
 .sidebar-nav .nav-link {
@@ -1451,7 +1451,6 @@ a:hover > .brand-icon,
 
 .admin-main {
   margin-left: 260px;
-  min-width: 0;
   min-height: 100vh;
   background-color: var(--krem-2);
   transition: margin-left 0.25s var(--ease);
@@ -1843,8 +1842,7 @@ body {
 }
 
 .panel-white,
-.card-soft,
-.row {
+.card-soft {
   max-width: 100%;
 }
 
@@ -2027,16 +2025,23 @@ body {
   }
 }
 
-/* ============ Samakan Ukuran Kolom Filter (form baris di dalam panel) ============ */
+/* ============ RESPONSIF TABLET ============ */
+@media (max-width: 991.98px) {
+  .admin-main {
+    margin-left: 0;
+  }
+}
+
+/* ============ Samakan Ukuran Kolom Filter Resep ============ */
 .panel-white form.row > [class*="col-"] {
   min-width: 0;
 }
 
-.panel-white form.row .input-group,
-.panel-white form.row .input-group > .form-control,
-.panel-white form.row .input-group-text,
-.panel-white form.row .form-select,
-.panel-white form.row .btn {
+.panel-white .input-group,
+.panel-white .input-group > .form-control,
+.panel-white .input-group-text,
+.panel-white .form-select,
+.panel-white .btn {
   min-width: 0;
   height: 36px;
   min-height: 36px;
@@ -2045,18 +2050,18 @@ body {
   box-sizing: border-box;
 }
 
-.panel-white form.row .input-group {
+.panel-white .input-group {
   display: flex;
   flex-wrap: nowrap;
   width: 100%;
 }
 
-.panel-white form.row .input-group > .form-control {
+.panel-white .input-group > .form-control {
   flex: 1 1 auto;
   width: 1%;
 }
 
-.panel-white form.row .input-group-text {
+.panel-white .input-group-text {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2064,7 +2069,7 @@ body {
   padding: 0 0.65rem;
 }
 
-.panel-white form.row .form-select {
+.panel-white .form-select {
   width: 100%;
   padding-top: 0.35rem;
   padding-bottom: 0.35rem;
@@ -2078,8 +2083,72 @@ body {
   }
 }
 
-/* Tabel lebar di HP: hanya tabelnya yang bisa digeser, halaman tidak ikut melebar */
-@media (max-width: 767.98px) {
-  .table-responsive { -webkit-overflow-scrolling: touch; }
-  .table-custom { min-width: 560px; }
+/* ============ Scroll Kiri-Kanan Penuh & Rapi Saat Sidebar Terbuka ============ */
+@media (max-width: 991.98px) {
+  body.admin-body {
+    overflow-x: auto !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  body.admin-body #wrapper {
+    display: block !important;
+    width: max-content !important;
+    min-width: 100% !important;
+    overflow: visible !important;
+  }
+
+  /* Saat sidebar terbuka: mulai tepat di kanan sidebar (215px) & jaga lebar layout desktop */
+  body.admin-body .admin-main.flex-grow-1,
+  body.admin-body .admin-main {
+    display: block !important;
+    margin-left: 0 !important;
+    padding-left: 215px !important;
+    width: max-content !important;
+    min-width: 980px !important;
+    max-width: none !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Saat sidebar ditutup: kembali normal selebar layar */
+  body.admin-body #wrapper.sidebar-hidden .admin-main,
+  body.admin-body .admin-sidebar.is-closed ~ .admin-main {
+    padding-left: 0 !important;
+    width: 100vw !important;
+    min-width: 100vw !important;
+  }
+
+  body.admin-body .admin-content {
+    width: 100% !important;
+    min-width: 760px !important;
+    max-width: none !important;
+    overflow: visible !important;
+  }
+
+  body.admin-body .panel-white,
+  body.admin-body .card-soft,
+  body.admin-body .table-responsive {
+    width: 100% !important;
+    max-width: none !important;
+    overflow-x: visible !important;
+  }
+
+  body.admin-body .table,
+  body.admin-body .table-custom {
+    width: 100% !important;
+    min-width: 720px !important;
+  }
+
+  body.admin-body #sidebarBackdrop,
+  body.admin-body #sidebarBackdrop.show,
+  body.admin-body .sidebar-backdrop,
+  body.admin-body .sidebar-backdrop.show {
+    display: none !important;
+    pointer-events: none !important;
+  }
+
+  body.admin-body .admin-sidebar {
+    pointer-events: auto !important;
+  }
 }
