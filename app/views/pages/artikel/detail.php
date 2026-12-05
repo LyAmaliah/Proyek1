@@ -102,17 +102,22 @@
             <?php if ($terkait): ?>
                 <div class="panel-white mb-4">
                     <h5 class="section-title mb-3" style="font-size:1.05rem;">Artikel Terkait</h5>
-                    <?php foreach ($terkait as $t): ?>
-                        <a href="<?= BASE_URL ?>/artikel/<?= (int) $t['id_artikel'] ?>" class="d-flex gap-3 mb-3 text-reset">
-                            <div style="width:86px;height:64px;flex:0 0 86px;border-radius:10px;overflow:hidden;">
-                                <img src="<?= img_url($t['foto_artikel'], 'artikel') ?>" alt="" class="img-cover">
+                    <div class="row g-2 g-lg-3">
+                        <?php foreach ($terkait as $t): ?>
+                            <div class="col-6 col-lg-12">
+                                <a href="<?= BASE_URL ?>/artikel/<?= (int) $t['id_artikel'] ?>"
+                                    class="d-flex flex-column flex-lg-row gap-2 gap-lg-3 text-reset h-100">
+                                    <div class="terkait-thumb">
+                                        <img src="<?= img_url($t['foto_artikel'], 'artikel') ?>" alt="" class="img-cover">
+                                    </div>
+                                    <div class="lh-sm">
+                                        <small class="d-block fw-semibold"><?= e(excerpt($t['judul_artikel'], 55)) ?></small>
+                                        <small class="text-muted"><?= tanggal_indo($t['tanggal_terbit']) ?></small>
+                                    </div>
+                                </a>
                             </div>
-                            <div class="lh-sm">
-                                <small class="d-block fw-semibold"><?= e(excerpt($t['judul_artikel'], 55)) ?></small>
-                                <small class="text-muted"><?= tanggal_indo($t['tanggal_terbit']) ?></small>
-                            </div>
-                        </a>
-                    <?php endforeach; ?>
+                        <?php endforeach; ?>
+                    </div>
                 </div>
             <?php endif; ?>
 
