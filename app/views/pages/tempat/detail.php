@@ -1,8 +1,8 @@
 <?php
 /**
-- Detail tempat + menu + ulasan & rating — FR-13.
-- @var array $tempat @var array $menu @var array $ulasan @var array $sebaran
-- @var float|null $rataRata @var int $totalUlasan @var bool $sudahUlas
+ * Detail tempat + menu + ulasan & rating — FR-13.
+ * @var array $tempat @var array $menu @var array $ulasan @var array $sebaran
+ * @var float|null $rataRata @var int $totalUlasan @var bool $sudahUlas
  */
 if (!function_exists('bintang_tampil')) {
     function bintang_tampil($rating): string
@@ -23,7 +23,7 @@ $user = Auth::user();
 $fmt = fn($v) => rtrim(rtrim(number_format((float) $v, 1), '0'), '.');
 
 // Helper untuk merender 1 kartu menu (dipakai ulang di Best Seller, Post Workout, Pre-Workout, & Kategori)
-$renderKartuMenu = function (array $m, string $kategoriFallback, string $colClass = 'col-md-6') use ($fmt): string {
+$renderKartuMenu = function (array $m, string $kategoriFallback, string $colClass = 'col-6 col-md-6') use ($fmt): string {
     $rawKalori  = $m['kalori'] ?? null;
     $adaKalori  = $rawKalori !== null && $rawKalori !== '' && (float) $rawKalori >= 0;
     $adaProtein = (float) ($m['protein'] ?? 0) > 0;
@@ -57,13 +57,13 @@ $renderKartuMenu = function (array $m, string $kategoriFallback, string $colClas
                 <img src="<?= img_url($m['foto_menu'], 'menu') ?>"
                     alt="<?= e($m['nama_menu']) ?>" class="img-cover" loading="lazy">
             </div>
-            <div class="card-body py-2">
-                <div class="d-flex justify-content-between align-items-start gap-2">
-                    <h6 class="mb-1"><?= e($m['nama_menu']) ?></h6>
-                    <span class="tag orange text-nowrap"><?= rupiah($m['harga']) ?></span>
+            <div class="card-body py-2 px-2 px-md-3">
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start gap-1 gap-sm-2 mb-1">
+                    <h6 class="mb-0 menu-nama"><?= e($m['nama_menu']) ?></h6>
+                    <span class="tag orange text-nowrap menu-harga"><?= rupiah($m['harga']) ?></span>
                 </div>
-                <p class="text-muted small mb-2"><?= e(excerpt($m['deskripsi'], 70)) ?></p>
-                <div class="d-flex flex-wrap gap-1 small">
+                <p class="text-muted small mb-2 menu-desc"><?= e(excerpt($m['deskripsi'], 70)) ?></p>
+                <div class="d-flex flex-wrap gap-1 small menu-tags">
                     <?php if ($adaKalori): ?>
                         <span class="tag orange"><i class="bi bi-fire me-1"></i><?= $fmt($m['kalori']) ?> kkal</span>
                     <?php endif; ?>
@@ -112,56 +112,6 @@ foreach (($menu ?? []) as $itemMenu) {
     }
 }
 ?>
-<style>
-    /* Header kategori menu: kartu krem bergaris tegas, senada kartu menu */
-    .kategori-header {
-        background: #fffdf5;
-        border: 1.5px solid #14532d;
-        border-radius: .6rem;
-        box-shadow: 3px 3px 0 rgba(20, 83, 45, .35);
-        padding: .55rem .9rem;
-    }
-    .kategori-judul {
-        font-size: 1.1rem;
-        font-weight: 800;
-        color: #14532d;
-    }
-
-    /* Filter kategori (chip) */
-    .filter-chip {
-        display: inline-flex;
-        align-items: center;
-        gap: .4rem;
-        padding: .35rem .85rem;
-        border: 1.5px solid #198754;
-        border-radius: 999px;
-        background: #fff;
-        color: #14532d;
-        font-size: .85rem;
-        font-weight: 600;
-        line-height: 1.2;
-        cursor: pointer;
-        transition: background .15s, color .15s;
-    }
-    .filter-chip:hover {
-        background: rgba(25, 135, 84, .12);
-    }
-    .filter-chip.active {
-        background: #198754;
-        color: #fff;
-    }
-    .filter-chip .filter-count {
-        min-width: 1.4rem;
-        padding: .05rem .4rem;
-        border-radius: 999px;
-        background: rgba(25, 135, 84, .15);
-        font-size: .75rem;
-        text-align: center;
-    }
-    .filter-chip.active .filter-count {
-        background: rgba(255, 255, 255, .25);
-    }
-</style>
 <div class="container mt-4 mb-5">
 
     <!-- ===== Header tempat ===== -->
@@ -214,7 +164,7 @@ foreach (($menu ?? []) as $itemMenu) {
                         class="btn btn-success btn-sm">
                         <i class="bi bi-bag-fill me-1"></i>GoFood
                     </a>
-                    <?php endif; ?>                    
+                    <?php endif; ?>
                     <?php if ($tempat['link_maps']): ?>
                         <a href="<?= e($tempat['link_maps']) ?>" target="_blank" rel="noopener"
                         class="btn btn-green fw-semibold btn-sm">
@@ -255,7 +205,7 @@ foreach (($menu ?? []) as $itemMenu) {
                             <button type="button" class="filter-chip active" data-filter="semua">
                                 Semua <span class="filter-count"><?= count($menu) ?></span>
                             </button>
-                            <?php $nChip = 0; foreach ($grouped as $namaKat => $itemKat):$nChip++; ?>
+                            <?php $nChip = 0; foreach ($grouped as $namaKat => $itemKat): $nChip++; ?>
                                 <button type="button" class="filter-chip" data-filter="k<?= $nChip ?>">
                                     <?= e($namaKat) ?> <span class="filter-count"><?= count($itemKat) ?></span>
                                 </button>
@@ -274,15 +224,15 @@ foreach (($menu ?? []) as $itemMenu) {
                                 </div>
                             </div>
 
-                            <?php foreach ($bestSellerGrouped as $katBest =>$itemsBest): ?>
+                            <?php foreach ($bestSellerGrouped as $katBest => $itemsBest): ?>
                                 <div class="mb-4">
                                     <div class="mb-2 fw-semibold small text-muted">
                                         <i class="bi bi-tag me-1"></i><?= e($katBest) ?>
                                         <span class="fw-normal">(<?= count($itemsBest) ?> menu)</span>
                                     </div>
-                                    <div class="row g-3">
-                                        <?php foreach ($itemsBest as$m): ?>
-                                            <?= $renderKartuMenu($m,$katBest) ?>
+                                    <div class="row row-cols-2 row-cols-md-2 g-2 g-md-3">
+                                        <?php foreach ($itemsBest as $m): ?>
+                                            <?= $renderKartuMenu($m, $katBest) ?>
                                         <?php endforeach; ?>
                                     </div>
                                 </div>
@@ -301,15 +251,15 @@ foreach (($menu ?? []) as $itemMenu) {
                                 </div>
                             </div>
 
-                            <?php foreach ($postWorkoutGrouped as $katPost =>$itemsPost): ?>
+                            <?php foreach ($postWorkoutGrouped as $katPost => $itemsPost): ?>
                                 <div class="mb-4">
                                     <div class="mb-2 fw-semibold small text-muted">
                                         <i class="bi bi-tag me-1"></i><?= e($katPost) ?>
                                         <span class="fw-normal">(<?= count($itemsPost) ?> menu)</span>
                                     </div>
-                                    <div class="row g-3">
-                                        <?php foreach ($itemsPost as$m): ?>
-                                            <?= $renderKartuMenu($m,$katPost) ?>
+                                    <div class="row row-cols-2 row-cols-md-2 g-2 g-md-3">
+                                        <?php foreach ($itemsPost as $m): ?>
+                                            <?= $renderKartuMenu($m, $katPost) ?>
                                         <?php endforeach; ?>
                                     </div>
                                 </div>
@@ -328,15 +278,15 @@ foreach (($menu ?? []) as $itemMenu) {
                                 </div>
                             </div>
 
-                            <?php foreach ($preWorkoutGrouped as $katPre =>$itemsPre): ?>
+                            <?php foreach ($preWorkoutGrouped as $katPre => $itemsPre): ?>
                                 <div class="mb-4">
                                     <div class="mb-2 fw-semibold small text-muted">
                                         <i class="bi bi-tag me-1"></i><?= e($katPre) ?>
                                         <span class="fw-normal">(<?= count($itemsPre) ?> menu)</span>
                                     </div>
-                                    <div class="row g-3">
-                                        <?php foreach ($itemsPre as$m): ?>
-                                            <?= $renderKartuMenu($m,$katPre) ?>
+                                    <div class="row row-cols-2 row-cols-md-2 g-2 g-md-3">
+                                        <?php foreach ($itemsPre as $m): ?>
+                                            <?= $renderKartuMenu($m, $katPre) ?>
                                         <?php endforeach; ?>
                                     </div>
                                 </div>
@@ -346,8 +296,10 @@ foreach (($menu ?? []) as $itemMenu) {
 
                     <?php
                     $noKat = 0;
-                    foreach ($grouped as $kategori =>$items):
-                        $noKat++;$jumlahItem = count($items);$adaSisa    = $jumlahItem >$batasMenu;
+                    foreach ($grouped as $kategori => $items):
+                        $noKat++;
+                        $jumlahItem = count($items);
+                        $adaSisa    = $jumlahItem > $batasMenu;
                     ?>
                         <div class="mb-5 menu-kategori" data-kategori="k<?= $noKat ?>">
                             <div class="kategori-header d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
@@ -365,13 +317,13 @@ foreach (($menu ?? []) as $itemMenu) {
                                     </button>
                                 <?php endif; ?>
                             </div>
-                            <div class="row g-3">
-                                <?php foreach ($items as $idx =>$m): ?>
+                            <div class="row row-cols-2 row-cols-md-2 g-2 g-md-3">
+                                <?php foreach ($items as $idx => $m): ?>
                                     <?php
-                                    $sembunyi = $idx >=$batasMenu;
-                                    $colClass = 'col-md-6' . ($sembunyi ? ' menu-extra d-none' : '');
+                                    $sembunyi = $idx >= $batasMenu;
+                                    $colClass = 'col-6 col-md-6' . ($sembunyi ? ' menu-extra d-none' : '');
                                     ?>
-                                    <?= $renderKartuMenu($m, $kategori,$colClass) ?>
+                                    <?= $renderKartuMenu($m, $kategori, $colClass) ?>
                                 <?php endforeach; ?>
                             </div>
 
@@ -401,7 +353,7 @@ foreach (($menu ?? []) as $itemMenu) {
                 <small class="text-muted d-block mb-3">Berdasarkan <?= $totalUlasan ?> ulasan</small>
 
                 <?php for ($i = 5; $i >= 1; $i--): ?>
-                    <?php $pct = $totalUlasan > 0 ? round($sebaran[$i] /$totalUlasan * 100) : 0; ?>
+                    <?php $pct = $totalUlasan > 0 ? round($sebaran[$i] / $totalUlasan * 100) : 0; ?>
                     <div class="d-flex align-items-center gap-2 mb-1 small">
                         <span style="width:38px;"><?= $i ?> <i class="bi bi-star-fill text-warning"></i></span>
                         <div class="progress flex-grow-1" style="height:8px;">
@@ -420,7 +372,7 @@ foreach (($menu ?? []) as $itemMenu) {
                     <p class="text-muted small mb-0">Belum ada ulasan. Jadilah yang pertama mengulas!</p>
                 <?php endif; ?>
 
-                <?php foreach ($ulasan as$u): ?>
+                <?php foreach ($ulasan as $u): ?>
                     <div class="border-bottom pb-3 mb-3 <?= $u === end($ulasan) ? 'border-0 mb-0 pb-0' : '' ?>">
                         <div class="d-flex justify-content-between align-items-start gap-2">
                             <div class="d-flex align-items-center gap-2">
@@ -490,7 +442,7 @@ foreach (($menu ?? []) as $itemMenu) {
 </div>
 
 <div class="modal fade" id="modalDetailMenu" tabindex="-1" aria-labelledby="modalDetailMenuLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-dialog modal-dialog-centered modal-md modal-detail-menu">
         <div class="modal-content border-0 shadow">
             <div class="modal-header">
                 <div>
@@ -500,19 +452,19 @@ foreach (($menu ?? []) as $itemMenu) {
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
             <div class="modal-body">
-                <div class="row g-4 align-items-center">
-                    <div class="col-md-6 text-center bg-light rounded p-3">
-                        <img id="detailMenuGambar" src="" alt="" class="img-fluid rounded" style="max-height: 320px; width: auto; object-fit: contain;">
+                <div class="row g-3 g-md-4 align-items-center">
+                    <div class="col-12 col-md-6 text-center bg-light rounded p-2 p-md-3">
+                        <img id="detailMenuGambar" src="" alt="" class="img-fluid rounded detail-menu-img">
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-12 col-md-6">
                         <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                            <h4 id="detailMenuNama" class="fw-bold mb-0"></h4>
-                            <span id="detailMenuHarga" class="badge bg-warning text-dark fs-6 text-nowrap"></span>
+                            <h4 id="detailMenuNama" class="fw-bold mb-0 detail-menu-title"></h4>
+                            <span id="detailMenuHarga" class="badge bg-warning text-dark text-nowrap detail-menu-harga"></span>
                         </div>
 
-                        <p id="detailMenuDeskripsi" class="text-muted small mb-3" style="white-space: pre-line;"></p>
+                        <p id="detailMenuDeskripsi" class="text-muted small mb-3 detail-menu-desc"></p>
 
-                        <div class="d-flex flex-wrap gap-2 small">
+                        <div class="d-flex flex-wrap gap-1 gap-md-2 small detail-menu-badges">
                             <span class="badge bg-success-subtle text-success border">
                                 <i class="bi bi-fire me-1"></i><span id="detailMenuKalori"></span>
                             </span>
@@ -565,22 +517,18 @@ document.addEventListener('DOMContentLoaded', function () {
             const wrapBawah = kategori.querySelector('.menu-tutup-wrap');
             const terbuka = btnAtas.getAttribute('aria-expanded') === 'true';
 
-            // Tampilkan / sembunyikan menu sisa
             kategori.querySelectorAll('.menu-extra').forEach(function (el) {
                 el.classList.toggle('d-none', terbuka);
             });
 
-            // Tombol atas: "Lihat semua" <-> "Sembunyikan"
             btnAtas.setAttribute('aria-expanded', terbuka ? 'false' : 'true');
             btnAtas.querySelector('.toggle-label').textContent = terbuka ? 'Lihat semua' : 'Sembunyikan';
             const icon = btnAtas.querySelector('.toggle-icon');
             icon.classList.toggle('bi-chevron-right', terbuka);
             icon.classList.toggle('bi-chevron-up', !terbuka);
 
-            // Tombol bawah hanya muncul saat daftar terbuka
             if (wrapBawah) wrapBawah.classList.toggle('d-none', terbuka);
 
-            // Saat ditutup, balik ke judul kategori supaya halaman tidak "loncat"
             if (terbuka) {
                 kategori.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
@@ -591,7 +539,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const modalEl = document.getElementById('modalDetailMenu');
     if (!modalEl) return;
 
-    // Isi badge; kalau nilainya kosong, sembunyikan seluruh badge-nya
     function setBadge(id, value) {
         const el = document.getElementById(id);
         if (!el) return;
@@ -613,7 +560,7 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('detailMenuHarga').textContent = trigger.getAttribute('data-harga') || '';
         document.getElementById('detailMenuDeskripsi').textContent = trigger.getAttribute('data-deskripsi') || 'Tidak ada deskripsi tambahan untuk menu ini.';
 
-setBadge('detailMenuKalori', trigger.getAttribute('data-kalori'));
+        setBadge('detailMenuKalori', trigger.getAttribute('data-kalori'));
         setBadge('detailMenuProtein', trigger.getAttribute('data-protein'));
         setBadge('detailMenuKarbohidrat', trigger.getAttribute('data-karbohidrat'));
         setBadge('detailMenuLemak', trigger.getAttribute('data-lemak'));
