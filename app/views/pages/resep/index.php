@@ -11,26 +11,26 @@
     <!-- Filter -->
     <div class="panel-white mb-4">
         <form action="<?= BASE_URL ?>/resep" method="get" class="row g-2 align-items-end">
-            <div class="col-md-4">
+            <div class="col-6 col-lg-4">
                 <label for="q" class="form-label small fw-semibold">Cari Resep</label>
-                <div class="input-group">
+                <div class="input-group input-group-sm">
                     <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
                     <input type="search" class="form-control" id="q" name="q"
                         placeholder="Judul, bahan, atau deskripsi..." value="<?= e($q) ?>">
                 </div>
             </div>
-            <div class="col-md-3">
+            <div class="col-6 col-lg-3">
                 <label for="waktu" class="form-label small fw-semibold">Waktu Masak Maksimal</label>
-                <select class="form-select" id="waktu" name="waktu">
+                <select class="form-select form-select-sm" id="waktu" name="waktu">
                     <option value="">— Semua —</option>
                     <option value="15" <?= $maksWaktu === 15 ? 'selected' : '' ?>>≤ 15 menit</option>
                     <option value="30" <?= $maksWaktu === 30 ? 'selected' : '' ?>>≤ 30 menit</option>
                     <option value="60" <?= $maksWaktu === 60 ? 'selected' : '' ?>>≤ 60 menit</option>
                 </select>
             </div>
-            <div class="col-md-3">
+            <div class="col-6 col-lg-3">
                 <label for="kalori" class="form-label small fw-semibold">Kalori</label>
-                <select class="form-select" id="kalori" name="kalori">
+                <select class="form-select form-select-sm" id="kalori" name="kalori">
                     <option value="">— Semua —</option>
                     <option value="terendah" <?= ($urutanKalori ?? '') === 'terendah' ? 'selected' : '' ?>>Terendah
                     </option>
@@ -38,8 +38,8 @@
                     </option>
                 </select>
             </div>
-            <div class="col-md-2 d-grid">
-                <button type="submit" class="btn btn-green fw-semibold">
+            <div class="col-6 col-lg-2 d-grid">
+                <button type="submit" class="btn btn-sm btn-green fw-semibold">
                     <i class="bi bi-funnel me-1"></i>Filter
                 </button>
             </div>
@@ -47,9 +47,9 @@
     </div>
     
     <!-- Grid Resep -->
-    <div class="row g-4">
+    <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-2 g-md-4">
         <?php if (!$resep): ?>
-            <div class="col-12">
+            <div class="col-12 w-100">
                 <div class="alert alert-info border-0 shadow-sm text-center py-4 mb-0">
                     <i class="bi bi-journal-x fs-2 d-block mb-2"></i>
                     Resep tidak ditemukan. Coba kata kunci atau filter lain.
@@ -58,7 +58,7 @@
         <?php endif; ?>
 
         <?php foreach ($resep as $r): ?>
-            <div class="col-md-6 col-xl-3">
+            <div class="col">
                 <div class="card-soft h-100 d-flex flex-column">
                     <!-- Wadah Foto & Badge Kalori Melayang -->
                     <div class="position-relative">
