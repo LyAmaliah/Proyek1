@@ -1,6 +1,6 @@
 <?php
 /**
- - Controller autentikasi — Single Login Form (deteksi role otomatis).
+ * Controller autentikasi — Single Login Form (deteksi role otomatis).
  */
 class AuthController extends Controller
 {
@@ -8,9 +8,12 @@ class AuthController extends Controller
     {
         if (Auth::check()) {
             $user = Auth::user();
-            // Diubah dari '/profil' ke '/'
-            $this->redirect($user['role'] === 'admin' ? BASE_URL . '/admin' : BASE_URL . '/');
+            $target = ($user['role'] ?? '') === 'admin'
+                ? BASE_URL . '/admin'
+                : BASE_URL . '/';
+            $this->redirect($target);
         }
+
         $this->view('auth/login', [
             'pageTitle' => 'Masuk',
             'activeNav' => 'login',
@@ -30,12 +33,13 @@ class AuthController extends Controller
         $user = Auth::attempt($username, $password);
 
         if ($user) {
-            if ($user['role'] === 'admin') {
+            if (($user['role'] ?? '') === 'admin') {
                 set_flash('success', 'Selamat datang, Admin!');
                 $this->redirect(BASE_URL . '/admin');
             }
-            set_flash('success', 'Selamat datang, ' . e($user['nama_lengkap']) . '!');
-            // Diubah dari '/profil' ke '/' agar langsung ke Beranda
+
+            $nama = (string) ($user['nama_lengkap'] ?? $username);
+            set_flash('success', 'Selamat datang, ' . $nama . '!');
             $this->redirect(BASE_URL . '/');
         }
 
@@ -49,9 +53,12 @@ class AuthController extends Controller
     {
         if (Auth::check()) {
             $user = Auth::user();
-            // Diubah dari '/profil' ke '/'
-            $this->redirect($user['role'] === 'admin' ? BASE_URL . '/admin' : BASE_URL . '/');
+            $target = ($user['role'] ?? '') === 'admin'
+                ? BASE_URL . '/admin'
+                : BASE_URL . '/';
+            $this->redirect($target);
         }
+
         $this->view('auth/register', [
             'pageTitle' => 'Daftar',
             'activeNav' => 'register',
