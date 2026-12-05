@@ -1903,3 +1903,31 @@ body:not(.admin-body) > .site-main {
     transition: none !important;
   }
 }
+
+/* ============ Perbaikan Dropdown Profil & Overflow Horizontal ============ */
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+@media (min-width: 992px) {
+  .site-header .dropdown-menu {
+    min-width: 195px;
+    right: 0;
+    left: auto;
+    white-space: nowrap;
+  }
+}
+
+.site-header .dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.panel-white,
+.card-soft,
+.row {
+  max-width: 100%;
+}
