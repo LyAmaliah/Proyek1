@@ -1339,28 +1339,35 @@ a:hover > .brand-icon,
 .table-custom tbody tr:hover { background: var(--krem-2) !important; }
 
 /* ============ ADMIN ============ */
+/* Sidebar hijau menyambung penuh hingga dasar halaman saat di-scroll */
 .admin-body {
-  --font-display: var(--font-heading);
-  display: block;
-  min-height: 100vh;
   background-color: var(--krem-2);
   background-image: none;
+  overflow-x: hidden;
+}
+
+#wrapper {
+  display: block;
+  min-height: 100vh;
+  position: relative;
 }
 
 .admin-sidebar {
-  width: 260px;
-  min-height: 100vh;
-  flex: 0 0 260px;
-  background: var(--hijau-dark);
-  color: #fff;
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  bottom: 0;
+  width: 260px;
   height: 100vh;
-  overflow-y: auto;
-  z-index: 1040;
+  background: var(--hijau-dark);
   border-right: 2px solid var(--border-ink);
+  z-index: 1020;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  transition: transform 0.25s var(--ease), width 0.25s var(--ease);
 }
-
 .sidebar-brand {
   font-family: var(--font-heading);
   font-size: 1.1rem;
@@ -1403,12 +1410,11 @@ a:hover > .brand-icon,
 .sidebar-nav .nav-link.text-danger-soft { color: #ffc9c9 !important; }
 
 .admin-main {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+  margin-left: 260px;
   min-height: 100vh;
+  background-color: var(--krem-2);
+  transition: margin-left 0.25s var(--ease);
 }
-
 .admin-topbar {
   position: sticky;
   top: 0;
@@ -1761,10 +1767,12 @@ body:not(.admin-body) > .site-main {
   min-width: 260px;
   flex: 0 0 260px;
   min-height: 100vh;
+  height: auto;
+  background: var(--hijau-dark);
+  border-right: 2px solid var(--border-ink);
   display: flex;
   flex-direction: column;
-  overflow-x: hidden;
-  overflow-y: auto;
+  overflow: visible;
   transition:
     width 0.28s var(--ease),
     min-width 0.28s var(--ease),
@@ -1773,16 +1781,10 @@ body:not(.admin-body) > .site-main {
 }
 
 .admin-sidebar-inner {
-  width: 260px;
+  width: 100%;
   min-height: 100%;
-  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  opacity: 1;
-  transform: translateX(0);
-  transition:
-    opacity 0.22s var(--ease),
-    transform 0.28s var(--ease);
 }
 
 .admin-sidebar .sidebar-nav .nav-link {
@@ -1792,29 +1794,66 @@ body:not(.admin-body) > .site-main {
 
 .admin-sidebar.is-closed,
 #wrapper.sidebar-hidden .admin-sidebar {
-  width: 0 !important;
-  min-width: 0 !important;
-  flex: 0 0 0 !important;
-  border-right-width: 0 !important;
-  overflow: hidden !important;
-}
-
-.admin-sidebar.is-closed .admin-sidebar-inner,
-#wrapper.sidebar-hidden .admin-sidebar .admin-sidebar-inner {
-  opacity: 0;
-  transform: translateX(-18px);
+  transform: translateX(-100%);
   pointer-events: none;
 }
 
+#wrapper.sidebar-hidden .admin-main {
+  margin-left: 0;
+}
+
+
 @media (max-width: 767.98px) {
   .admin-sidebar {
-    width: 215px;
-    min-width: 215px;
-    flex: 0 0 215px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 215px !important;
+    min-width: 215px !important;
+    max-width: 215px !important;
+    flex: 0 0 215px !important;
+    height: 100vh;
+    z-index: 1050;
+    overflow-y: auto;
+    transform: translateX(0);
+    transition: transform 0.25s var(--ease);
+  }
+
+  .admin-sidebar.is-closed,
+  #wrapper.sidebar-hidden .admin-sidebar {
+    width: 215px !important;
+    min-width: 215px !important;
+    max-width: 215px !important;
+    flex: 0 0 215px !important;
+    overflow-y: auto !important;
+    transform: translateX(-100%);
+  }
+
+  .admin-sidebar.is-closed .admin-sidebar-inner,
+  #wrapper.sidebar-hidden .admin-sidebar .admin-sidebar-inner {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
   }
 
   .admin-sidebar-inner {
+    position: relative;
+    top: 0;
     width: 215px;
+    max-height: none;
+    overflow: visible;
+  }
+
+  #openSidebar,
+  #closeSidebar {
+    position: relative;
+    z-index: 1060;
+    pointer-events: auto;
+  }
+
+  .sidebar-backdrop {
+    z-index: 1040;
   }
 }
 

@@ -41,7 +41,7 @@ $menu = [
                 <img src="<?= BASE_URL ?>/uploads/logo/logo_healthyhabit.png" alt="Logo HealthyHabit" width="34" height="34" class="d-inline-block align-text-top flex-shrink-0">
                 <span class="fw-bold text-white text-truncate">Healthy<span class="text-accent">Habit</span></span>
                 <button type="button" class="btn btn-sm text-white ms-auto px-2 py-1" id="closeSidebar"
-                        aria-label="Tutup sidebar" title="Tutup sidebar" style="background: rgba(255,255,255,0.12); border-radius: 6px;">
+                        aria-label="Tutup sidebar" title="Tutup sidebar" style="background: rgba(255,255,255,0.12); border-radius: 6px; position: relative; z-index: 1065;">
                     <i class="bi bi-x-lg"></i>
                 </button>
             </div>
@@ -74,11 +74,15 @@ $menu = [
         </div>
     </aside>
 
+    <!-- Backdrop mobile -->
+    <div id="sidebarBackdrop"
+         style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:1040;"></div>
+
     <!-- ======================= KONTEN ======================= -->
     <div class="admin-main flex-grow-1">
         <nav class="admin-topbar navbar navbar-expand navbar-light bg-white border-bottom px-3 py-2">
             <button type="button" class="btn btn-outline-success btn-sm me-2" id="openSidebar"
-                    aria-label="Buka atau tutup sidebar" title="Buka / Tutup Sidebar">
+                    aria-label="Buka atau tutup sidebar" title="Buka / Tutup Sidebar" style="position: relative; z-index: 1055;">
                 <i class="bi bi-list fs-5"></i>
             </button>
             <span class="navbar-text fw-semibold text-truncate">
@@ -111,31 +115,51 @@ document.addEventListener('DOMContentLoaded', function () {
     const sidebar = document.getElementById('sidebarMenu');
     const openBtn = document.getElementById('openSidebar');
     const closeBtn = document.getElementById('closeSidebar');
+    const backdrop = document.getElementById('sidebarBackdrop');
     if (!wrapper || !sidebar) return;
+
+    function syncBackdrop() {
+        if (!backdrop) return;
+        const isMobile = window.innerWidth < 768;
+        const isOpen = !sidebar.classList.contains('is-closed');
+        backdrop.style.display = (isMobile && isOpen) ? 'block' : 'none';
+    }
 
     function setTertutup(tertutup) {
         sidebar.classList.toggle('is-closed', tertutup);
         wrapper.classList.toggle('sidebar-hidden', tertutup);
+        syncBackdrop();
     }
 
-    // Di layar sempit (< 768px), mulai dalam keadaan tertutup agar konten tidak ketutupan
     setTertutup(window.innerWidth < 768);
 
-    if (openBtn) {
-        openBtn.addEventListener('click', function (e) {
+    function handleToggle(e, targetState) {
+        if (e) {
             e.preventDefault();
             e.stopPropagation();
-            setTertutup(!sidebar.classList.contains('is-closed'));
-        });
+        }
+        const nextState = typeof targetState === 'boolean'
+            ? targetState
+            : !sidebar.classList.contains('is-closed');
+        setTertutup(nextState);
+    }
+
+    if (openBtn) {
+        openBtn.addEventListener('click', function (e) { handleToggle(e); });
+        openBtn.addEventListener('touchend', function (e) { handleToggle(e); }, { passive: false });
     }
 
     if (closeBtn) {
-        closeBtn.addEventListener('click', function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-            setTertutup(true);
-        });
+        closeBtn.addEventListener('click', function (e) { handleToggle(e, true); });
+        closeBtn.addEventListener('touchend', function (e) { handleToggle(e, true); }, { passive: false });
     }
+
+    if (backdrop) {
+        backdrop.addEventListener('click', function (e) { handleToggle(e, true); });
+        backdrop.addEventListener('touchend', function (e) { handleToggle(e, true); }, { passive: false });
+    }
+
+    window.addEventListener('resize', syncBackdrop);
 });
 </script>
 </body>
