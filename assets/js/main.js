@@ -202,22 +202,117 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 
-// Burger (layar kecil): saat menu dibuka, dropdown akun ikut terbuka.
-// Bisa ditutup lagi dengan klik tombol nama pengguna.
-document.addEventListener('DOMContentLoaded', function () {
-  var nav = document.getElementById('navUtama');
-  if (!nav || typeof bootstrap === 'undefined') return;
+(function () {
+  // ===== 1. Progress Bar Scroll di Topbar =====
+  const bar = document.createElement("div");
+  bar.className = "scroll-progress";
+  document.body.appendChild(bar);
 
-  var toggle = nav.querySelector('[data-bs-toggle="dropdown"]');
-  if (!toggle) return; // belum login: tidak ada dropdown
+  function updateProgress() {
+    const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docHeight > 0 ? Math.min(Math.max((scrollTop / docHeight) * 100, 0), 100) : 0;
+    bar.style.width = pct + "%";
+  }
 
-  nav.addEventListener('shown.bs.collapse', function () {
-    if (window.matchMedia('(max-width: 991.98px)').matches) {
-      bootstrap.Dropdown.getOrCreateInstance(toggle).show();
+  window.addEventListener("scroll", updateProgress, { passive: true });
+  updateProgress();
+
+  // ===== 2. Animasi Replay Tiap Kali Masuk/Keluar Layar =====
+  document.addEventListener("DOMContentLoaded", function () {
+    const cardTargets = Array.from(
+      document.querySelectorAll(
+        ".panel-white, .card-soft, .stat-card, .tip-box, article, .hero, .section-title"
+      )
+    );
+
+    const textTargets = Array.from(
+      document.querySelectorAll(
+        "h1, h2, h3, h4, h5, h6, .lead, .hero-badge, .artikel-content p, .article-body p"
+      )
+    ).filter((el) => {
+      if (el.classList.contains("section-title")) return false;
+      if (el.closest(".site-header, .admin-sidebar, .modal:not(.show)")) return false;
+      return true;
+    });
+
+    const allTargets = Array.from(new Set([...cardTargets, ...textTargets]));
+    if (!allTargets.length) return;
+
+    const prefersReduced =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReduced || !("IntersectionObserver" in window)) {
+      allTargets.forEach((el) => el.classList.add("is-visible"));
+      return;
     }
-  });
 
-  nav.addEventListener('hide.bs.collapse', function () {
-    bootstrap.Dropdown.getOrCreateInstance(toggle).hide();
+    const rows = [];
+    allTargets.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      const topAbs = rect.top + window.scrollY;
+      let matchedRow = rows.find((r) => Math.abs(r.top - topAbs) < 48);
+      if (!matchedRow) {
+        matchedRow = { top: topAbs, items: [] };
+        rows.push(matchedRow);
+      }
+      matchedRow.items.push({ el, topAbs });
+    });
+
+    const hideTimers = new WeakMap();
+    const foldInitial = window.scrollY + window.innerHeight * 0.94;
+
+    rows.forEach((row) => {
+      row.items.forEach((item, idxInRow) => {
+        const { el, topAbs } = item;
+        const isTextOnly = !cardTargets.includes(el);
+        const revealClass = isTextOnly ? "text-reveal-reverse" : "scroll-reveal-reverse";
+        const delayMs = Math.min(idxInRow * 50, 220);
+
+        el.classList.add(revealClass);
+        el.dataset.staggerDelay = delayMs + "ms";
+
+        if (topAbs <= foldInitial) {
+          el.style.transitionDelay = delayMs + "ms";
+          requestAnimationFrame(() => {
+            el.classList.add("is-visible");
+          });
+        }
+      });
+    });
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const el = entry.target;
+
+          if (entry.isIntersecting) {
+            if (hideTimers.has(el)) {
+              clearTimeout(hideTimers.get(el));
+              hideTimers.delete(el);
+            }
+            el.style.transitionDelay = el.dataset.staggerDelay || "0ms";
+            requestAnimationFrame(() => {
+              el.classList.add("is-visible");
+            });
+          } else {
+            // Beri jeda singkat agar tidak berkedip saat di tepi viewport
+            if (hideTimers.has(el)) clearTimeout(hideTimers.get(el));
+            const timer = setTimeout(() => {
+              el.style.transitionDelay = "0ms";
+              el.classList.remove("is-visible");
+              hideTimers.delete(el);
+            }, 90);
+            hideTimers.set(el, timer);
+          }
+        });
+      },
+      {
+        threshold: 0.06,
+        rootMargin: "40px 0px -20px 0px",
+      }
+    );
+
+    allTargets.forEach((el) => observer.observe(el));
   });
-});
+})();
