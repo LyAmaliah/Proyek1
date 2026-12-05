@@ -1,7 +1,7 @@
 <?php
 /**
-- Kelola submenu makanan/minuman 1 tempat.
-- @var array $tempat @var array $menu @var array|null $menuEdit @var array $kategori
+ * Kelola submenu makanan/minuman 1 tempat.
+ * @var array $tempat @var array $menu @var array|null $menuEdit @var array $kategori
  */
 $idTempatAktif = (int) $tempat['id_tempat'];
 $val = fn(string $k, $default = '') => $menuEdit[$k] ?? ($_POST[$k] ?? $default);
@@ -139,7 +139,6 @@ $valKalori = function () use ($val, $fmt) {
                         <?php endif; ?>
                         <?php foreach ($menu as $m): ?>
                             <?php
-                            // Hanya tampilkan nilai gizi yang terisi dan lebih dari 0
                             $pkl = [];
                             if ((float) ($m['protein'] ?? 0) > 0)
                                 $pkl[] = 'P ' . $fmt($m['protein']);
@@ -175,6 +174,7 @@ $valKalori = function () use ($val, $fmt) {
                                         method="post" class="d-inline"
                                         data-confirm="Hapus menu '<?= e($m['nama_menu']) ?>'?">
                                         <?= csrf_field() ?>
+                                        <input type="hidden" name="id_tempat" value="<?= $idTempatAktif ?>">
                                         <button class="btn btn-sm btn-outline-danger" title="Hapus">
                                             <i class="bi bi-trash"></i>
                                         </button>
@@ -198,6 +198,7 @@ $valKalori = function () use ($val, $fmt) {
 
             <form action="<?= $formAction ?>" method="post" enctype="multipart/form-data">
                 <?= csrf_field() ?>
+                <input type="hidden" name="id_tempat" value="<?= $idTempatAktif ?>">
 
                 <div class="mb-3">
                     <label for="nama_menu" class="form-label small fw-semibold">Nama Menu</label>
