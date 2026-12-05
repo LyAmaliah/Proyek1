@@ -1,6 +1,6 @@
 <?php
 /**
- * Layout dashboard admin (sidebar + topbar).
+ * Layout dashboard admin (sidebar hijau kiri + topbar).
  * @var string $content
  */
 Auth::requireAdmin();
@@ -13,7 +13,7 @@ $menu = [
     'tempat'    => ['label' => 'Tempat & Menu', 'icon' => 'bi-shop',                'url' => '/admin/tempat'],
     'tips'      => ['label' => 'Tips Harian',   'icon' => 'bi-lightbulb',           'url' => '/admin/tips'],
     'pengguna'  => ['label' => 'Pengguna',      'icon' => 'bi-people',              'url' => '/admin/pengguna'],
-    'ulasan' => ['label' => 'Ulasan', 'icon' => 'bi-chat-left-text', 'url' => '/admin/ulasan'],
+    'ulasan'    => ['label' => 'Ulasan',        'icon' => 'bi-chat-left-text',      'url' => '/admin/ulasan'],
 ];
 ?>
 <!doctype html>
@@ -32,49 +32,55 @@ $menu = [
 </head>
 <body class="admin-body">
 
-<div class="d-flex" id="wrapper">
+<div class="d-flex min-vh-100" id="wrapper">
 
-    <!-- ======================= SIDEBAR ======================= -->
+    <!-- ======================= SIDEBAR HIJAU KIRI ======================= -->
     <aside class="admin-sidebar" id="sidebarMenu">
-        <div class="sidebar-brand px-3 py-3 d-flex align-items-center gap-2">
-            <img src="<?= BASE_URL ?>/uploads/logo/logo_healthyhabit.png" alt="Logo HealthyHabit" width="40" height="40" class="d-inline-block align-text-top">
-            <span class="fw-bold text-white">Healthy<span class="text-accent">Habit</span></span>
-            <button class="btn btn-sm btn-link text-white ms-auto d-md-none" id="closeSidebar"
-                    aria-label="Tutup menu"><i class="bi bi-x-lg"></i></button>
-        </div>
+        <div class="admin-sidebar-inner">
+            <div class="sidebar-brand px-3 py-2 d-flex align-items-center gap-2">
+                <img src="<?= BASE_URL ?>/uploads/logo/logo_healthyhabit.png" alt="Logo HealthyHabit" width="34" height="34" class="d-inline-block align-text-top flex-shrink-0">
+                <span class="fw-bold text-white text-truncate">Healthy<span class="text-accent">Habit</span></span>
+                <button type="button" class="btn btn-sm text-white ms-auto px-2 py-1" id="closeSidebar"
+                        aria-label="Tutup sidebar" title="Tutup sidebar" style="background: rgba(255,255,255,0.12); border-radius: 6px;">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
 
-        <div class="sidebar-user px-3 py-2 mb-2">
-            <div class="d-flex align-items-center gap-2">
-                <i class="bi bi-person-badge fs-4"></i>
-                <div class="lh-sm">
-                    <small class="d-block text-white-50">Masuk sebagai</small>
-                    <small class="fw-semibold text-white"><?= e(Auth::user()['username'] ?? 'Admin') ?></small>
+            <div class="sidebar-user px-3 py-2 mb-1 mx-2">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-person-badge fs-5 flex-shrink-0"></i>
+                    <div class="lh-sm text-truncate">
+                        <small class="d-block text-white-50">Masuk sebagai</small>
+                        <small class="fw-semibold text-white"><?= e(Auth::user()['username'] ?? 'Admin') ?></small>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <ul class="nav flex-column sidebar-nav">
-            <?php foreach ($menu as $key => $item): ?>
-                <li class="nav-item">
-                    <a class="nav-link <?= $aktif === $key ? 'active' : '' ?>"
-                       href="<?= BASE_URL . $item['url'] ?>">
-                        <i class="bi <?= $item['icon'] ?> me-2"></i><?= $item['label'] ?>
+            <ul class="nav flex-column sidebar-nav flex-grow-1">
+                <?php foreach ($menu as $key => $item): ?>
+                    <li class="nav-item">
+                        <a class="nav-link <?= $aktif === $key ? 'active' : '' ?>"
+                           href="<?= BASE_URL . $item['url'] ?>">
+                            <i class="bi <?= $item['icon'] ?> me-2"></i><span><?= $item['label'] ?></span>
+                        </a>
+                    </li>
+                <?php endforeach; ?>
+                <li class="nav-item mt-auto pt-2 pb-3 border-top border-white border-opacity-10">
+                    <a class="nav-link text-danger-soft" href="<?= BASE_URL ?>/auth/logout">
+                        <i class="bi bi-box-arrow-right me-2"></i><span>Keluar</span>
                     </a>
                 </li>
-            <?php endforeach; ?>
-            <li class="nav-item mt-1">
-                <a class="nav-link text-danger-soft" href="<?= BASE_URL ?>/auth/logout">
-                    <i class="bi bi-box-arrow-right me-2"></i>Keluar
-                </a>
-            </li>
-        </ul>
+            </ul>
+        </div>
     </aside>
 
     <!-- ======================= KONTEN ======================= -->
     <div class="admin-main flex-grow-1">
         <nav class="admin-topbar navbar navbar-expand navbar-light bg-white border-bottom px-3 py-2">
-            <button class="btn btn-link d-md-none me-2 text-dark" id="openSidebar"
-                    aria-label="Buka menu"><i class="bi bi-list fs-4"></i></button>
+            <button type="button" class="btn btn-outline-success btn-sm me-2" id="openSidebar"
+                    aria-label="Buka atau tutup sidebar" title="Buka / Tutup Sidebar">
+                <i class="bi bi-list fs-5"></i>
+            </button>
             <span class="navbar-text fw-semibold text-truncate">
                 <?= isset($pageTitle) ? e($pageTitle) : 'Dashboard' ?>
             </span>
@@ -97,9 +103,40 @@ $menu = [
     </div>
 </div>
 
-<div class="sidebar-backdrop d-md-none" id="sidebarBackdrop"></div>
-
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="<?= BASE_URL ?>/assets/js/main.js?v=<?= APP_VERSION ?>"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const wrapper = document.getElementById('wrapper');
+    const sidebar = document.getElementById('sidebarMenu');
+    const openBtn = document.getElementById('openSidebar');
+    const closeBtn = document.getElementById('closeSidebar');
+    if (!wrapper || !sidebar) return;
+
+    function setTertutup(tertutup) {
+        sidebar.classList.toggle('is-closed', tertutup);
+        wrapper.classList.toggle('sidebar-hidden', tertutup);
+    }
+
+    // Di layar sempit (< 768px), mulai dalam keadaan tertutup agar konten tidak ketutupan
+    setTertutup(window.innerWidth < 768);
+
+    if (openBtn) {
+        openBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            setTertutup(!sidebar.classList.contains('is-closed'));
+        });
+    }
+
+    if (closeBtn) {
+        closeBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            setTertutup(true);
+        });
+    }
+});
+</script>
 </body>
 </html>
