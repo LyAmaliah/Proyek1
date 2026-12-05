@@ -1,105 +1,128 @@
 <?php
 /**
-- Layout dashboard admin (sidebar + topbar).
-- @var string $content
+ * includes/header.php — Header/Situs Utama
+ * Bootstrap 5 + Bootstrap Icons (CDN) + Google Font Poppins
+ * Palet: Hijau #27824B · Hijau Muda #E8F5E9 · Putih #FFFFFF · Oranye #F5A623 · Abu-abu #F5F5F5
  */
-Auth::requireAdmin();
-$aktif =$activeNav ?? '';
-$menu = [
-    'dashboard' => ['label' => 'Dashboard',     'icon' => 'bi-speedometer2',        'url' => '/admin'],
-    'artikel'   => ['label' => 'Artikel',       'icon' => 'bi-newspaper',           'url' => '/admin/artikel'],
-    'gizi'      => ['label' => 'Gizi & Kalori', 'icon' => 'bi-egg-fried',           'url' => '/admin/gizi'],
-    'resep'     => ['label' => 'Resep',         'icon' => 'bi-journal-richtext',    'url' => '/admin/resep'],
-    'tempat'    => ['label' => 'Tempat & Menu', 'icon' => 'bi-shop',                'url' => '/admin/tempat'],
-    'tips'      => ['label' => 'Tips Harian',   'icon' => 'bi-lightbulb',           'url' => '/admin/tips'],
-    'pengguna'  => ['label' => 'Pengguna',      'icon' => 'bi-people',              'url' => '/admin/pengguna'],
-    'ulasan'    => ['label' => 'Ulasan',        'icon' => 'bi-chat-left-text',      'url' => '/admin/ulasan'],
-];
+$judulHalaman = $pageTitle ?? '';
+$aktif = $activeNav ?? '';
+$siapa = Auth::user();
+$adminSesi = $siapa && $siapa['role'] === 'admin';
 ?>
 <!doctype html>
 <html lang="id">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= isset($pageTitle) ? e($pageTitle) . ' · ' : '' ?>Admin <?= e(APP_NAME) ?></title>
+    <meta name="description" content="<?= e(APP_TAGLINE) ?>">
+    <title><?= $judulHalaman ? e($judulHalaman) . ' &middot; ' : '' ?><?= e(APP_NAME) ?></title>
 
+    <!-- Google Font: Poppins -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Bootstrap 5 & Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="<?= BASE_URL ?>/assets/css/style.css?v=<?= APP_VERSION ?>.3" rel="stylesheet">
+
+    <!-- Style utama -->
+    <link href="<?= BASE_URL ?>/assets/css/style.css?v=<?= APP_VERSION ?>" rel="stylesheet">
 </head>
-<body class="admin-body">
 
-<div class="d-flex" id="wrapper">
+<body>
 
-    <!-- ======================= SIDEBAR ======================= -->
-    <aside class="admin-sidebar" id="sidebarMenu">
-        <div class="sidebar-brand px-3 py-3 d-flex align-items-center gap-2">
-            <img src="<?= BASE_URL ?>/uploads/logo/logo_healthyhabit.png" alt="Logo HealthyHabit" width="40" height="40" class="d-inline-block align-text-top">
-            <span class="fw-bold text-white">Healthy<span class="text-accent">Habit</span></span>
-            <button class="btn btn-sm btn-link text-white ms-auto d-md-none" id="closeSidebar"
-                    aria-label="Tutup menu"><i class="bi bi-x-lg"></i></button>
-        </div>
-
-        <div class="sidebar-user px-3 py-2 mb-2">
-            <div class="d-flex align-items-center gap-2">
-                <i class="bi bi-person-badge fs-4"></i>
-                <div class="lh-sm">
-                    <small class="d-block text-white-50">Masuk sebagai</small>
-                    <small class="fw-semibold text-white"><?= e(Auth::user()['username'] ?? 'Admin') ?></small>
-                </div>
-            </div>
-        </div>
-
-        <ul class="nav flex-column sidebar-nav">
-            <?php foreach ($menu as $key =>$item): ?>
-                <li class="nav-item">
-                    <a class="nav-link <?= $aktif ===$key ? 'active' : '' ?>"
-                       href="<?= BASE_URL . $item['url'] ?>">
-                        <i class="bi <?= $item['icon'] ?> me-2"></i><?= $item['label'] ?>
-                    </a>
-                </li>
-            <?php endforeach; ?>
-            <li class="nav-item mt-1">
-                <a class="nav-link text-danger-soft" href="<?= BASE_URL ?>/auth/logout">
-                    <i class="bi bi-box-arrow-right me-2"></i>Keluar
+    <!-- ======================= NAVBAR ======================= -->
+    <header class="site-header sticky-top">
+        <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm py-2">
+            <div class="container">
+                <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="<?= BASE_URL ?>/">
+                    <img src="<?= BASE_URL ?>/uploads/logo/logo_healthyhabit.png" alt="Logo HealthyHabit" width="40"
+                        height="40" class="d-inline-block align-text-top">
+                    <span class="brand-text">Healthy<span class="text-accent">Habit</span></span>
                 </a>
-            </li>
-        </ul>
-    </aside>
 
-    <!-- ======================= KONTEN ======================= -->
-    <div class="admin-main flex-grow-1">
-        <nav class="admin-topbar navbar navbar-expand navbar-light bg-white border-bottom px-3 py-2">
-            <button class="btn btn-link d-md-none me-2 text-dark" id="openSidebar"
-                    aria-label="Buka menu"><i class="bi bi-list fs-4"></i></button>
-            <span class="navbar-text fw-semibold text-truncate">
-                <?= isset($pageTitle) ? e($pageTitle) : 'Dashboard' ?>
-            </span>
-            <div class="ms-auto d-flex align-items-center gap-2">
-                <span class="badge text-bg-success"><i class="bi bi-shield-check me-1"></i>Admin</span>
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#navUtama" aria-controls="navUtama" aria-expanded="false" aria-label="Buka menu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navUtama">
+                    <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1">
+                        <li class="nav-item">
+                            <a class="nav-link <?= $aktif === 'beranda' ? 'active fw-semibold' : '' ?>"
+                                href="<?= BASE_URL ?>/"><i class="bi bi-house-door me-1"></i>Beranda</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <?= $aktif === 'artikel' ? 'active fw-semibold' : '' ?>"
+                                href="<?= BASE_URL ?>/artikel"><i class="bi bi-newspaper me-1"></i>Artikel</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <?= $aktif === 'gizi' ? 'active fw-semibold' : '' ?>"
+                                href="<?= BASE_URL ?>/gizi"><i class="bi bi-egg-fried me-1"></i>Cek Gizi</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <?= $aktif === 'resep' ? 'active fw-semibold' : '' ?>"
+                                href="<?= BASE_URL ?>/resep"><i class="bi bi-journal-richtext me-1"></i>Resep</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <?= $aktif === 'tempat' ? 'active fw-semibold' : '' ?>"
+                                href="<?= BASE_URL ?>/tempat"><i class="bi bi-shop me-1"></i>Tempat Sehat</a>
+                        </li>
+                    </ul>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <?php if ($siapa): ?>
+                            <!-- Menu pengguna login -->
+                            <div class="dropdown">
+                                <a class="btn btn-soft-green dropdown-toggle fw-semibold" href="#" data-bs-toggle="dropdown"
+                                    data-bs-display="static" aria-expanded="false">
+                                    <i class="bi bi-person-circle me-1"></i><?= e($siapa['nama_lengkap']) ?>
+                                </a>
+                                <ul class="dropdown-menu shadow-sm">
+                                    <li><a class="dropdown-item" href="<?= BASE_URL ?>/profil">
+                                            <i class="bi bi-person me-2"></i>Profil Saya</a></li>
+                                    <li><a class="dropdown-item" href="<?= BASE_URL ?>/bmi">
+                                            <i class="bi bi-speedometer2 me-2"></i>Kalkulator BMI</a></li>
+                                    <?php if ($adminSesi): ?>
+                                        <li>
+                                            <hr class="dropdown-divider">
+                                        </li>
+                                        <li><a class="dropdown-item" href="<?= BASE_URL ?>/admin">
+                                                <i class="bi bi-speedometer me-2"></i>Dashboard Admin</a></li>
+                                    <?php endif; ?>
+                                    <li>
+                                        <hr class="dropdown-divider">
+                                    </li>
+                                    <li><a class="dropdown-item text-danger" href="<?= BASE_URL ?>/auth/logout">
+                                            <i class="bi bi-box-arrow-right me-2"></i>Keluar</a></li>
+                                </ul>
+                            </div>
+                        <?php else: ?>
+                            <a class="btn btn-outline-success fw-semibold" href="<?= BASE_URL ?>/auth/login">
+                                <i class="bi bi-box-arrow-in-right me-1"></i>Login</a>
+                            <a class="btn btn-green fw-semibold" href="<?= BASE_URL ?>/auth/register">
+                                <i class="bi bi-person-plus me-1"></i>Daftar</a>
+                        <?php endif; ?>
+                    </div>
+                </div>
             </div>
         </nav>
+    </header>
 
-        <main class="admin-content p-3 p-lg-4">
-            <?php $flashList = get_flash(); ?>
-            <?php foreach ($flashList ?? [] as $f): ?>
-                <div class="alert alert-<?= e($f['type']) ?> alert-dismissible fade show border-0 shadow-sm" role="alert">
-                    <i class="bi bi-info-circle me-1"></i><?= $f['message'] ?>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
-                </div>
-            <?php endforeach; ?>
-
-            <?= $content ?>
-        </main>
-    </div>
-</div>
-
-<div class="sidebar-backdrop d-md-none" id="sidebarBackdrop"></div>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="<?= BASE_URL ?>/assets/js/main.js?v=<?= APP_VERSION ?>"></script>
-</body>
-</html>
+    <main class="site-main">
+        <!-- ======================= FLASH MESSAGE ======================= -->
+        <?php $flashList = get_flash(); ?>
+        <?php if ($flashList): ?>
+            <div class="container pt-2">
+                <?php foreach ($flashList as $f): ?>
+                    <div class="alert alert-<?= e($f['type']) ?? 'info' ?> alert-dismissible fade show shadow-sm border-0 py-2 px-3 mb-2 small"
+                        role="alert">
+                        <i class="bi bi-info-circle me-1"></i><?= $f['message'] /* sudah escape saat dibuat */ ?>
+                        <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="Tutup"></button>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
