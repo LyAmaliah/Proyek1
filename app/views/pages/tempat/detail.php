@@ -1,8 +1,13 @@
 <?php
 /**
  * Detail tempat + menu + ulasan & rating — FR-13.
- * @var array $tempat @var array $menu @var array $ulasan @var array $sebaran
- * @var float|null $rataRata @var int $totalUlasan @var bool $sudahUlas
+ * @var array $tempat
+ * @var array $menu
+ * @var array $ulasan
+ * @var array $sebaran
+ * @var float|null $rataRata
+ * @var int $totalUlasan
+ * @var bool $sudahUlas
  */
 if (!function_exists('bintang_tampil')) {
     function bintang_tampil($rating): string
@@ -118,7 +123,7 @@ foreach (($menu ?? []) as $itemMenu) {
     <div class="panel-white overflow-hidden mb-4">
         <div class="row g-0">
             <div class="col-lg-5">
-                <div class="ratio ratio-16x10 h-100">
+                <div class="ratio ratio-16x10 tempat-cover-box">
                     <img src="<?= img_url($tempat['foto_tempat'], 'tempat') ?>"
                         alt="<?= e($tempat['nama_tempat']) ?>" class="img-cover">
                 </div>

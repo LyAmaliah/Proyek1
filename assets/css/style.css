@@ -66,7 +66,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  animation: fadeIn 0.7s ease both;
+  animation: fadeIn 0.s ease both;
 }
 
 body::before,
@@ -450,7 +450,6 @@ a:hover > .brand-icon,
   background: var(--oranye);
 }
 
-/* Desktop anti-wrap & rapi saat di-zoom */
 @media (min-width: 992px) {
   .site-header .navbar-nav {
     flex-wrap: nowrap;
@@ -474,7 +473,6 @@ a:hover > .brand-icon,
   }
 }
 
-/* Mobile & burger dropdown (smooth tanpa bentrok Bootstrap JS) */
 @media (max-width: 991.98px) {
   .site-header {
     border-radius: 0 !important;
@@ -1829,7 +1827,7 @@ body:not(.admin-body) > .site-main {
   transform: translateY(0) scale(1) !important;
 }
 
-/* ============ Animasi Scroll Replay, Teks & Progress Bar ============ */
+/* ============ Animasi Muncul Sekali & Progress Bar (Tanpa Reverse) ============ */
 .scroll-progress {
   position: fixed;
   top: 0;
@@ -1845,10 +1843,10 @@ body:not(.admin-body) > .site-main {
 
 .scroll-reveal-reverse {
   opacity: 0;
-  transform: translateY(-22px) scale(0.965);
+  transform: translateY(18px) scale(0.985);
   transition:
-    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
 
@@ -1859,26 +1857,23 @@ body:not(.admin-body) > .site-main {
 
 .text-reveal-reverse {
   opacity: 0;
-  transform: translateY(-12px);
-  filter: blur(2px);
+  transform: translateY(10px);
   transition:
-    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform, filter;
+    opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
 }
 
 .text-reveal-reverse.is-visible {
   opacity: 1;
   transform: translateY(0);
-  filter: blur(0);
 }
 
 .card-soft.scroll-reveal-reverse.is-visible,
 .stat-card.scroll-reveal-reverse.is-visible {
   transition:
-    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.28s var(--ease);
 }
 
@@ -1886,6 +1881,25 @@ body:not(.admin-body) > .site-main {
 .stat-card.scroll-reveal-reverse.is-visible:hover {
   transform: translateY(-4px) scale(1.01);
   box-shadow: var(--shadow-hover);
+}
+
+/* Menu (navbar, dropdown, dan item menu) selalu tampil tanpa efek sembunyi/pratinjau */
+.site-header,
+.site-header *,
+.site-header .navbar-collapse,
+.site-header .dropdown-menu,
+.menu-nama,
+.menu-harga,
+.menu-desc,
+.menu-tags,
+.menu-item {
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+.site-header .dropdown-menu {
+  z-index: 1065;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1931,3 +1945,38 @@ body {
 .row {
   max-width: 100%;
 }
+
+/* Foto header detail tempat rapi & penuh */
+.tempat-cover-box {
+  width: 100%;
+  height: 100%;
+  min-height: 240px;
+}
+
+.tempat-cover-box img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+
+@media (max-width: 991.98px) {
+  .tempat-cover-box {
+    min-height: 200px;
+    max-height: 260px;
+  }
+}
+
+/* Rapikan chip filter kategori agar tidak berdesakan saat zoom */
+.filter-chip {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.filter-chip .filter-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+

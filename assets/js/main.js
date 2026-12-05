@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }, 6000);
     });
 
-        /* ---------- Pindahkan Modal ke <body> agar tidak tertutup backdrop ---------- */
+    /* ---------- Pindahkan Modal ke <body> agar tidak tertutup backdrop ---------- */
     document.querySelectorAll('.modal').forEach(function (modal) {
         document.body.appendChild(modal);
     });
@@ -218,13 +218,20 @@ document.addEventListener('DOMContentLoaded', function () {
   window.addEventListener("scroll", updateProgress, { passive: true });
   updateProgress();
 
-  // ===== 2. Animasi Replay Tiap Kali Masuk/Keluar Layar =====
+  // ===== 2. Animasi Preview Muncul Sekali (Tanpa Reverse & Tanpa Menyembunyikan Menu) =====
   document.addEventListener("DOMContentLoaded", function () {
+    const isMenuRelated = (el) =>
+      Boolean(
+        el.closest(
+          ".site-header, .admin-sidebar, .modal:not(.show), .menu-item, .menu-nama, .menu-harga, .menu-desc, .menu-tags, [class*='menu']"
+        )
+      );
+
     const cardTargets = Array.from(
       document.querySelectorAll(
         ".panel-white, .card-soft, .stat-card, .tip-box, article, .hero, .section-title"
       )
-    );
+    ).filter((el) => !isMenuRelated(el));
 
     const textTargets = Array.from(
       document.querySelectorAll(
@@ -232,7 +239,7 @@ document.addEventListener('DOMContentLoaded', function () {
       )
     ).filter((el) => {
       if (el.classList.contains("section-title")) return false;
-      if (el.closest(".site-header, .admin-sidebar, .modal:not(.show)")) return false;
+      if (isMenuRelated(el)) return false;
       return true;
     });
 
@@ -243,76 +250,70 @@ document.addEventListener('DOMContentLoaded', function () {
       window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if (prefersReduced || !("IntersectionObserver" in window)) {
-      allTargets.forEach((el) => el.classList.add("is-visible"));
+      allTargets.forEach((el) => {
+        el.style.transition = "none";
+        el.style.transitionDelay = "0ms";
+        el.classList.add("is-visible");
+      });
       return;
     }
 
-    const rows = [];
-    allTargets.forEach((el) => {
-      const rect = el.getBoundingClientRect();
-      const topAbs = rect.top + window.scrollY;
-      let matchedRow = rows.find((r) => Math.abs(r.top - topAbs) < 48);
-      if (!matchedRow) {
-        matchedRow = { top: topAbs, items: [] };
-        rows.push(matchedRow);
+    const foldInitial = window.scrollY + window.innerHeight * 1.15;
+
+    allTargets.forEach((el, idx) => {
+      const isTextOnly = !cardTargets.includes(el);
+      const revealClass = isTextOnly ? "text-reveal-reverse" : "scroll-reveal-reverse";
+      const delayMs = Math.min((idx % 6) * 35, 180);
+
+      el.classList.add(revealClass);
+      el.dataset.staggerDelay = delayMs + "ms";
+
+      const topAbs = el.getBoundingClientRect().top + window.scrollY;
+      if (topAbs <= foldInitial) {
+        el.style.transitionDelay = delayMs + "ms";
+        requestAnimationFrame(() => {
+          el.classList.add("is-visible");
+        });
       }
-      matchedRow.items.push({ el, topAbs });
-    });
-
-    const hideTimers = new WeakMap();
-    const foldInitial = window.scrollY + window.innerHeight * 0.94;
-
-    rows.forEach((row) => {
-      row.items.forEach((item, idxInRow) => {
-        const { el, topAbs } = item;
-        const isTextOnly = !cardTargets.includes(el);
-        const revealClass = isTextOnly ? "text-reveal-reverse" : "scroll-reveal-reverse";
-        const delayMs = Math.min(idxInRow * 50, 220);
-
-        el.classList.add(revealClass);
-        el.dataset.staggerDelay = delayMs + "ms";
-
-        if (topAbs <= foldInitial) {
-          el.style.transitionDelay = delayMs + "ms";
-          requestAnimationFrame(() => {
-            el.classList.add("is-visible");
-          });
-        }
-      });
     });
 
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          const el = entry.target;
-
           if (entry.isIntersecting) {
-            if (hideTimers.has(el)) {
-              clearTimeout(hideTimers.get(el));
-              hideTimers.delete(el);
-            }
+            const el = entry.target;
             el.style.transitionDelay = el.dataset.staggerDelay || "0ms";
             requestAnimationFrame(() => {
               el.classList.add("is-visible");
             });
-          } else {
-            // Beri jeda singkat agar tidak berkedip saat di tepi viewport
-            if (hideTimers.has(el)) clearTimeout(hideTimers.get(el));
-            const timer = setTimeout(() => {
-              el.style.transitionDelay = "0ms";
-              el.classList.remove("is-visible");
-              hideTimers.delete(el);
-            }, 90);
-            hideTimers.set(el, timer);
+            observer.unobserve(el);
           }
         });
       },
       {
-        threshold: 0.06,
-        rootMargin: "40px 0px -20px 0px",
+        threshold: 0.01,
+        rootMargin: "120px 0px 80px 0px",
       }
     );
 
     allTargets.forEach((el) => observer.observe(el));
+
+    // Pastikan elemen yang sudah terlewati atau terlihat saat scroll langsung diberi .is-visible
+    window.addEventListener(
+      "scroll",
+      function () {
+        const currentLimit = window.scrollY + window.innerHeight + 80;
+        allTargets.forEach((el) => {
+          if (el.classList.contains("is-visible")) return;
+          const topAbs = el.getBoundingClientRect().top + window.scrollY;
+          if (topAbs <= currentLimit || window.innerHeight + window.scrollY >= document.body.scrollHeight - 140) {
+            el.style.transitionDelay = "0ms";
+            el.classList.add("is-visible");
+            observer.unobserve(el);
+          }
+        });
+      },
+      { passive: true }
+    );
   });
 })();
