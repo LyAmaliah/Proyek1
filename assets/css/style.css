@@ -2477,3 +2477,73 @@ body {
     width: 100% !important;
   }
 }
+
+/* ============ Scroll Kiri-Kanan Penuh & Rapi Saat Sidebar Terbuka ============ */
+@media (max-width: 991.98px) {
+  body.admin-body {
+    overflow-x: auto !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  body.admin-body #wrapper {
+    display: block !important;
+    width: max-content !important;
+    min-width: 100% !important;
+    overflow: visible !important;
+  }
+
+  /* Saat sidebar terbuka: mulai tepat di kanan sidebar (215px) & jaga lebar layout desktop */
+  body.admin-body .admin-main.flex-grow-1,
+  body.admin-body .admin-main {
+    display: block !important;
+    margin-left: 0 !important;
+    padding-left: 215px !important;
+    width: max-content !important;
+    min-width: 980px !important;
+    max-width: none !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Saat sidebar ditutup: kembali normal selebar layar */
+  body.admin-body #wrapper.sidebar-hidden .admin-main,
+  body.admin-body .admin-sidebar.is-closed ~ .admin-main {
+    padding-left: 0 !important;
+    width: 100vw !important;
+    min-width: 100vw !important;
+  }
+
+  body.admin-body .admin-content {
+    width: 100% !important;
+    min-width: 760px !important;
+    max-width: none !important;
+    overflow: visible !important;
+  }
+
+  body.admin-body .panel-white,
+  body.admin-body .card-soft,
+  body.admin-body .table-responsive {
+    width: 100% !important;
+    max-width: none !important;
+    overflow-x: visible !important;
+  }
+
+  body.admin-body .table,
+  body.admin-body .table-custom {
+    width: 100% !important;
+    min-width: 720px !important;
+  }
+
+  body.admin-body #sidebarBackdrop,
+  body.admin-body #sidebarBackdrop.show,
+  body.admin-body .sidebar-backdrop,
+  body.admin-body .sidebar-backdrop.show {
+    display: none !important;
+    pointer-events: none !important;
+  }
+
+  body.admin-body .admin-sidebar {
+    pointer-events: auto !important;
+  }
+}
