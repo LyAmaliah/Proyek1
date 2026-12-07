@@ -1,8 +1,4 @@
 <?php
-/**
- * Controller cek kandungan gizi & kalori (FR-11).
- * Frontend super ringkas — seluruh logika FatSecret & database ada di Backend (Model Gizi).
- */
 class GiziController extends Controller
 {
     public function index(): void
@@ -10,9 +6,10 @@ class GiziController extends Controller
         $q        = $this->input('q');
         $kategori = $this->input('kategori');
         $daftar   = [];
+        $errorMsg = null;
 
         if ($q !== '' || $kategori !== '') {
-            $daftar = Gizi::cariDenganApi($q, $kategori);
+            $daftar = Gizi::cariDenganApi($q, $kategori, $errorMsg);
         }
 
         $this->view('gizi/index', [
@@ -22,7 +19,7 @@ class GiziController extends Controller
             'kategori'      => Gizi::daftarKategori(),
             'q'             => $q,
             'kategoriAktif' => $kategori,
-            'errorMsg'      => null,
+            'errorMsg'      => $errorMsg,
         ]);
     }
 }
