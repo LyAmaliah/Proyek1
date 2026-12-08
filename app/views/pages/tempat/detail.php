@@ -197,15 +197,16 @@ if ($tutupHari) {
 <div class="container mt-4 mb-5">
 
 <!-- ===== Header tempat ===== -->
-    <div class="panel-white overflow-hidden mb-4">
+    <div class="panel-white mb-4">
         <div class="row g-0 align-items-stretch">
-            <div class="col-lg-5 tempat-header-cover">
-                <div class="tempat-foto-fleksibel" id="tempatCoverBox">
+            <div class="col-lg-5 tempat-header-cover p-3 p-lg-4">
+                <div class="tempat-foto-fleksibel rounded-3 overflow-hidden" id="tempatCoverBox">
                     <img src="<?= img_url($tempat['foto_tempat'], 'tempat') ?>"
                         alt="<?= e($tempat['nama_tempat']) ?>" class="img-cover">
                 </div>
             </div>
-<div class="col-lg-7 pt-3 px-4 pb-4 d-flex flex-column justify-content-start tempat-detail-besar tempat-detail-rata-atas">                <div class="d-flex flex-wrap gap-2 mb-3">
+            <div class="col-lg-7 pt-3 px-4 pb-4 d-flex flex-column justify-content-start tempat-detail-besar tempat-detail-rata-atas">
+                <div class="d-flex flex-wrap gap-2 mb-3">
                     <span class="tag fs-6 px-3 py-1"><i class="bi bi-star-fill text-warning me-1"></i>
                         <?= $rataRata !== null ? e($rataRata) : 'Belum dinilai' ?>
                     </span>
@@ -281,36 +282,36 @@ if ($tutupHari) {
                 <div class="d-flex gap-2 flex-wrap tempat-aksi-link">
                     <?php if (!empty($tempat['link_instagram'])): ?>
                         <a href="<?= e($tempat['link_instagram']) ?>" target="_blank" rel="noopener"
-                        class="btn btn-outline-success">
+                           class="btn btn-outline-success">
                             <i class="bi bi-instagram me-1"></i>Instagram
                         </a>
                     <?php endif; ?>
                     <?php if (!empty($tempat['link_grabfood'])): ?>
                         <a href="<?= e($tempat['link_grabfood']) ?>" target="_blank" rel="noopener"
-                        class="btn btn-success">
+                           class="btn btn-success">
                             <i class="bi bi-bag-fill me-1"></i>GrabFood
                         </a>
                     <?php endif; ?>
                     <?php if (!empty($tempat['link_shopeefood'])): ?>
                         <a href="<?= e($tempat['link_shopeefood']) ?>" target="_blank" rel="noopener"
-                        class="btn btn-outline-success">
+                           class="btn btn-outline-success">
                             <i class="bi bi-bag-fill me-1"></i>ShopeeFood
                         </a>
                     <?php endif; ?>
                     <?php if ($linkGofood !== ''): ?>
                         <a href="<?= e($linkGofood) ?>" target="_blank" rel="noopener"
-                        class="btn btn-success">
+                           class="btn btn-success">
                             <i class="bi bi-bag-fill me-1"></i>GoFood
                         </a>
                     <?php else: ?>
                         <a href="https://gofood.co.id/" target="_blank" rel="noopener"
-                        class="btn btn-outline-success">
+                           class="btn btn-outline-success">
                             <i class="bi bi-bag-fill me-1"></i>GoFood
                         </a>
                     <?php endif; ?>
                     <?php if (!empty($tempat['link_maps'])): ?>
                         <a href="<?= e($tempat['link_maps']) ?>" target="_blank" rel="noopener"
-                        class="btn btn-green fw-semibold">
+                           class="btn btn-green fw-semibold">
                             <i class="bi bi-geo-alt me-1"></i>Buka di Google Maps
                         </a>
                     <?php endif; ?>
@@ -321,7 +322,6 @@ if ($tutupHari) {
             </div>
         </div>
     </div>
-
     <div class="row g-4 align-items-start">
         <!-- ===== MENU ===== -->
         <div class="col-lg-7">
@@ -625,6 +625,8 @@ if ($tutupHari) {
         </div>
     </div>
 </div>
+
+
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
