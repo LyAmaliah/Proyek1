@@ -1,11 +1,9 @@
-<?php 
-/** 
- * @var array $daftar 
- * @var string $q 
- * @var array $kategori 
- * @var string|null $kategoriAktif 
- */ 
-$kategori = $kategori ?? ['Makanan', 'Minuman'];
+<?php
+$daftar        = isset($daftar) ? $daftar : [];
+$kategori      = isset($kategori) ? $kategori : ['Makanan', 'Minuman'];
+$q             = isset($q) ? $q : '';
+$kategoriAktif = isset($kategoriAktif) ? $kategoriAktif : '';
+$apiError      = isset($apiError) ? $apiError : null;
 ?>
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
     <div>
@@ -18,23 +16,20 @@ $kategori = $kategori ?? ['Makanan', 'Minuman'];
 
 <div class="panel-white mb-4">
     <form action="<?= BASE_URL ?>/admin/gizi" method="get" class="row g-2 align-items-center">
-        <!-- Kolom Pencarian Nama -->
         <div class="col-md-6">
             <input type="search" class="form-control" name="q" placeholder="Cari nama makanan/minuman…"
                    value="<?= e($q) ?>">
         </div>
-        <!-- Dropdown Pilihan Kategori (Makanan / Minuman) -->
         <div class="col-md-4">
             <select name="kategori" class="form-select">
                 <option value="">— Semua Kategori —</option>
                 <?php foreach ($kategori as $kat): ?>
-                    <option value="<?= e($kat) ?>" <?= ($kategoriAktif ?? '') === $kat ? 'selected' : '' ?>>
+                    <option value="<?= e($kat) ?>" <?= $kategoriAktif === $kat ? 'selected' : '' ?>>
                         <?= e($kat) ?>
                     </option>
                 <?php endforeach; ?>
             </select>
         </div>
-        <!-- Tombol Filter -->
         <div class="col-md-2 d-grid">
             <button class="btn btn-soft-green fw-semibold" type="submit">
                 <i class="bi bi-funnel me-1"></i>Filter
@@ -42,6 +37,13 @@ $kategori = $kategori ?? ['Makanan', 'Minuman'];
         </div>
     </form>
 </div>
+
+<?php if (!empty($apiError)): ?>
+    <div class="alert alert-warning small py-2 mb-3">
+        <i class="bi bi-exclamation-triangle me-1"></i>
+        <b>Koneksi FatSecret API:</b> <?= e($apiError) ?>
+    </div>
+<?php endif; ?>
 
 <div class="panel-white">
     <div class="table-responsive">
@@ -65,7 +67,7 @@ $kategori = $kategori ?? ['Makanan', 'Minuman'];
                 <?php endif; ?>
                 <?php foreach ($daftar as $g): ?>
                     <tr>
-                        <td><?= (int) $g['id_gizi'] ?></td>
+                        <td><?= is_numeric($g['id_gizi']) ? (int) $g['id_gizi'] : '<span class="badge bg-info text-dark">API</span>' ?></td>
                         <td class="fw-semibold"><?= e($g['nama_makanan_minuman']) ?></td>
                         <td><span class="tag <?= $g['kategori'] === 'Minuman' ? 'orange' : '' ?>"><?= e($g['kategori']) ?></span></td>
                         <td><span class="tag gray"><?= e($g['porsi']) ?></span></td>
@@ -74,16 +76,20 @@ $kategori = $kategori ?? ['Makanan', 'Minuman'];
                         <td class="text-end"><?= number_format((float) $g['protein'], 1) ?> g</td>
                         <td class="text-end"><?= number_format((float) $g['lemak'], 1) ?> g</td>
                         <td class="text-end text-nowrap">
-                            <a href="<?= BASE_URL ?>/admin/gizi/<?= (int) $g['id_gizi'] ?>/edit"
-                               class="btn btn-sm btn-soft-green" title="Edit"><i class="bi bi-pencil"></i></a>
-                            <form action="<?= BASE_URL ?>/admin/gizi/<?= (int) $g['id_gizi'] ?>/delete"
-                                  method="post" class="d-inline"
-                                  data-confirm="Hapus data '<?= e($g['nama_makanan_minuman']) ?>'?">
-                                <?= csrf_field() ?>
-                                <button class="btn btn-sm btn-outline-danger" title="Hapus">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </form>
+                            <?php if (is_numeric($g['id_gizi'])): ?>
+                                <a href="<?= BASE_URL ?>/admin/gizi/<?= (int) $g['id_gizi'] ?>/edit"
+                                   class="btn btn-sm btn-soft-green" title="Edit"><i class="bi bi-pencil"></i></a>
+                                <form action="<?= BASE_URL ?>/admin/gizi/<?= (int) $g['id_gizi'] ?>/delete"
+                                      method="post" class="d-inline"
+                                      data-confirm="Hapus data '<?= e($g['nama_makanan_minuman']) ?>'?">
+                                    <?= csrf_field() ?>
+                                    <button class="btn btn-sm btn-outline-danger" title="Hapus">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            <?php else: ?>
+                                <span class="small text-muted">Live API</span>
+                            <?php endif; ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>

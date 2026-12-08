@@ -1,14 +1,10 @@
 <?php
-/**
- * Cek Kandungan Gizi & Kalori — FR-11
- * Pencarian di server, perhitungan gramasi di client (main.js).
- *
- * @var array $daftar @var array $kategori @var string $q @var string $kategoriAktif
- *
- * Hasil pencarian & panel perhitungan hanya ditampilkan setelah pengguna
- * benar-benar mengisi kata kunci atau memilih kategori.
- */
-$adaPencarian = trim((string) $q) !== '' || trim((string) $kategoriAktif) !== '';
+$daftar         = isset($daftar) ? $daftar : [];
+$kategori       = isset($kategori) ? $kategori : ['Makanan', 'Minuman'];
+$q              = isset($q) ? $q : '';
+$kategoriAktif  = isset($kategoriAktif) ? $kategoriAktif : '';
+$errorMsg       = isset($errorMsg) ? $errorMsg : null;
+$adaPencarian   = trim((string) $q) !== '' || trim((string) $kategoriAktif) !== '';
 $tampilkanHasil = $adaPencarian && !empty($daftar);
 ?>
 <div class="container mt-4 mb-5">
@@ -21,7 +17,6 @@ $tampilkanHasil = $adaPencarian && !empty($daftar);
     </div>
 
     <div class="row g-4">
-        <!-- ===== Kolom pencarian ===== -->
         <div class="<?= $tampilkanHasil ? 'col-lg-7' : 'col-12' ?>">
             <div class="panel-white mb-4">
                 <h5 class="mb-3"><i class="bi bi-search me-2 text-success"></i>Cari Makanan / Minuman</h5>
@@ -54,6 +49,13 @@ $tampilkanHasil = $adaPencarian && !empty($daftar);
                     <?php endif; ?>
                 </div>
 
+                <?php if (!empty($errorMsg)): ?>
+                    <div class="alert alert-warning small py-2 mb-3">
+                        <i class="bi bi-exclamation-triangle me-1"></i>
+                        <b>Koneksi FatSecret API:</b> <?= e($errorMsg) ?>
+                    </div>
+                <?php endif; ?>
+
                 <?php if (!$adaPencarian): ?>
                     <div class="text-center text-muted py-5">
                         <i class="bi bi-search fs-2 d-block mb-2"></i>
@@ -66,12 +68,11 @@ $tampilkanHasil = $adaPencarian && !empty($daftar);
                         Data tidak ditemukan. Coba kata kunci lain.
                     </div>
                 <?php else: ?>
-                    <!-- Pilih makanan untuk dihitung -->
                     <label for="giziMakanan" class="form-label small fw-semibold">1. Pilih makanan/minuman</label>
                     <select id="giziMakanan" class="form-select mb-3">
                         <option value="">— Pilih Makanan / Minuman —</option>
                         <?php foreach ($daftar as $d): ?>
-                            <option value="<?= (int) $d['id_gizi'] ?>" data-kalori="<?= (float) $d['kalori'] ?>"
+                            <option value="<?= e($d['id_gizi']) ?>" data-kalori="<?= (float) $d['kalori'] ?>"
                                 data-karbohidrat="<?= (float) $d['karbohidrat'] ?>" data-protein="<?= (float) $d['protein'] ?>"
                                 data-lemak="<?= (float) $d['lemak'] ?>">
                                 <?= e($d['nama_makanan_minuman']) ?> (<?= e($d['kategori']) ?>)
@@ -85,7 +86,6 @@ $tampilkanHasil = $adaPencarian && !empty($daftar);
                         <span class="input-group-text bg-white">gram</span>
                     </div>
 
-                    <!-- Tabel data (per 100 g) -->
                     <div class="table-responsive">
                         <table class="table table-custom align-middle mb-0">
                             <thead>
@@ -98,7 +98,7 @@ $tampilkanHasil = $adaPencarian && !empty($daftar);
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php foreach (array_slice($daftar, 0, 12) as $d): ?>
+                                <?php foreach (array_slice($daftar, 0, 30) as $d): ?>
                                     <tr>
                                         <td>
                                             <span class="fw-semibold"><?= e($d['nama_makanan_minuman']) ?></span><br>
@@ -113,16 +113,15 @@ $tampilkanHasil = $adaPencarian && !empty($daftar);
                             </tbody>
                         </table>
                     </div>
-                    <?php if (count($daftar) > 12): ?>
+                    <?php if (count($daftar) > 30): ?>
                         <small class="text-muted d-block mt-2">
-                            Menampilkan 12 dari <?= count($daftar) ?> data — persempit pencarian untuk melihat lebih banyak.
+                            Menampilkan 30 dari <?= count($daftar) ?> data — persempit pencarian untuk melihat lebih banyak.
                         </small>
                     <?php endif; ?>
                 <?php endif; ?>
             </div>
         </div>
 
-        <!-- ===== Panel hasil perhitungan (hanya jika ada hasil) ===== -->
         <?php if ($tampilkanHasil): ?>
             <div class="col-lg-5">
                 <div class="calc-panel position-sticky" style="top:86px;">

@@ -1,23 +1,28 @@
 <?php
-/**
- * CRUD Kandungan Gizi & Kalori (per 100 gram) — FR-03.
- */
 class AdminGiziController extends Controller
 {
-        public function index(): void
+    public function index(): void
     {
         Auth::requireAdmin();
 
         $q        = $this->input('q');
-        $kategori = $this->input('kategori'); // 1. Tangkap pilihan kategori dari form filter
+        $kategori = $this->input('kategori');
+        $apiError = null;
+
+        if ($q !== '') {
+            $daftar = Gizi::cariDenganApi($q, $kategori ?: null, $apiError);
+        } else {
+            $daftar = Gizi::cari(null, $kategori ?: null);
+        }
 
         $this->view('admin/gizi/index', [
             'pageTitle'     => 'Kelola Gizi & Kalori',
             'activeNav'     => 'gizi',
-            'daftar'        => Gizi::cari($q ?: null, $kategori ?: null), // 2. Cari dengan filter kategori
+            'daftar'        => $daftar,
             'kategori'      => Gizi::daftarKategori(),
             'kategoriAktif' => $kategori,
             'q'             => $q,
+            'apiError'      => $apiError,
         ], 'admin');
     }
 
@@ -45,14 +50,14 @@ class AdminGiziController extends Controller
         }
 
         Gizi::insert([
-            'id_admin'           => Auth::adminId(),
+            'id_admin'             => Auth::adminId(),
             'nama_makanan_minuman' => $this->input('nama_makanan_minuman'),
-            'kategori'           => $this->input('kategori'),
-            'porsi'              => $this->input('porsi') ?: '100 gram',
-            'kalori'             => $this->inputFloat('kalori'),
-            'karbohidrat'        => $this->inputFloat('karbohidrat'),
-            'protein'            => $this->inputFloat('protein'),
-            'lemak'              => $this->inputFloat('lemak'),
+            'kategori'             => $this->input('kategori'),
+            'porsi'                => $this->input('porsi') ?: '100 gram',
+            'kalori'               => $this->inputFloat('kalori'),
+            'karbohidrat'          => $this->inputFloat('karbohidrat'),
+            'protein'              => $this->inputFloat('protein'),
+            'lemak'                => $this->inputFloat('lemak'),
         ]);
 
         set_flash('success', 'Data kandungan gizi berhasil ditambahkan.');
@@ -95,12 +100,12 @@ class AdminGiziController extends Controller
 
         Gizi::update((int) $id, [
             'nama_makanan_minuman' => $this->input('nama_makanan_minuman'),
-            'kategori'           => $this->input('kategori'),
-            'porsi'              => $this->input('porsi') ?: '100 gram',
-            'kalori'             => $this->inputFloat('kalori'),
-            'karbohidrat'        => $this->inputFloat('karbohidrat'),
-            'protein'            => $this->inputFloat('protein'),
-            'lemak'              => $this->inputFloat('lemak'),
+            'kategori'             => $this->input('kategori'),
+            'porsi'                => $this->input('porsi') ?: '100 gram',
+            'kalori'               => $this->inputFloat('kalori'),
+            'karbohidrat'          => $this->inputFloat('karbohidrat'),
+            'protein'              => $this->inputFloat('protein'),
+            'lemak'                => $this->inputFloat('lemak'),
         ]);
 
         set_flash('success', 'Data kandungan gizi berhasil diperbarui.');

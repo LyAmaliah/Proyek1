@@ -1,16 +1,9 @@
 <?php
-/**
- * Model untuk tabel `kandungan_gizi` (nilai per 100 gram / 100 ml).
- * Menghubungkan database lokal MySQL dengan FatSecret Platform API (Auto-Cache ke Backend).
- */
 class Gizi extends Model
 {
     protected static string $table = 'kandungan_gizi';
     protected static string $primaryKey = 'id_gizi';
 
-    /**
-     * Pencarian standar di database lokal MySQL.
-     */
     public static function cari(?string $q = null, ?string $kategori = null): array
     {
         $sql = 'SELECT * FROM kandungan_gizi';
@@ -35,76 +28,113 @@ class Gizi extends Model
         return $st->fetchAll();
     }
 
-    /**
-     * Pencarian Cerdas: Cek database MySQL + FatSecret API.
-     * Makanan baru dari FatSecret otomatis di-INSERT ke tabel database backend!
-     */
-    public static function cariDenganApi(string $q, ?string $kategori = null): array
+    public static function cariDenganApi(string $q, ?string $kategori = null, ?string &$apiError = null): array
     {
         $cleanQ = strtolower(trim($q));
+        $hasilLokal = static::cari($q ?: null, $kategori ?: null);
+
         if ($cleanQ === '') {
-            return [];
+            return $hasilLokal;
         }
 
-        // 1. Ambil data yang sudah ada di database lokal
-        $hasilLokal = static::cari($q, $kategori);
-
-        // 2. Jika ada FatSecret API, tarik data dan simpan ke database MySQL
         if (class_exists('FatSecretService')) {
             $fatsecret = new FatSecretService();
             if ($fatsecret->isConfigured()) {
                 try {
-                    $res = $fatsecret->searchFoods($q, 0, 15);
+                    $res = $fatsecret->searchFoods($q, 0, 30);
                     $rawFoods = $res['foods'] ?? [];
 
+                    usort($rawFoods, function ($a, $b) {
+                        $aGen = (($a['food_type'] ?? '') === 'Generic') ? 0 : 1;
+                        $bGen = (($b['food_type'] ?? '') === 'Generic') ? 0 : 1;
+                        return $aGen <=> $bGen;
+                    });
+
+                    $sudahAda = [];
+                    foreach ($hasilLokal as $lokal) {
+                        $sudahAda[strtolower(trim($lokal['nama_makanan_minuman']))] = true;
+                    }
+
+                    $kataKunci = array_values(array_filter(
+                        preg_split('/\s+/', $cleanQ),
+                        fn($w) => strlen($w) >= 2
+                    ));
+
                     foreach ($rawFoods as $item) {
-                        $namaAsli = trim($item['food_name']);
-
-                        // Bersihkan nama dari embel-embel merk di dalam kurung
-                        $namaBersih = trim(preg_replace('/\s*\([^)]*\)/', '', $namaAsli));
-
-                        // Saring suplemen gym yang tidak relevan
-                        if (preg_match('/(shake|supplement|powder|capsule|stick|bar -)/i', $namaAsli)) {
+                        $namaAsli = trim($item['food_name'] ?? '');
+                        if ($namaAsli === '') {
                             continue;
                         }
 
-                        // Saring relevansi kata kunci
-                        $namaLower = strtolower($namaBersih);
-                        $words = preg_split('/\s+/', $cleanQ);
-                        $relevan = true;
-                        foreach ($words as $w) {
-                            if (strlen($w) >= 3 && !str_contains($namaLower, $w)) {
-                                $relevan = false;
+                        if (preg_match('/\b(protein shake|meal replacement|supplement|powder|capsule|whey|creatine|pre-workout)\b/i', $namaAsli)) {
+                            continue;
+                        }
+
+                        $isGeneric = (($item['food_type'] ?? 'Generic') === 'Generic');
+                        $namaTampil = (!$isGeneric && !empty($item['brand_name']))
+                            ? $namaAsli . ' (' . trim($item['brand_name']) . ')'
+                            : $namaAsli;
+
+                        $namaLower = strtolower($namaTampil);
+                        $cocok = empty($kataKunci);
+                        foreach ($kataKunci as $w) {
+                            if (str_contains($namaLower, $w)) {
+                                $cocok = true;
                                 break;
                             }
                         }
-                        if (!$relevan) {
+                        if (!$cocok) {
                             continue;
                         }
 
-                        $kat = static::deteksiKategori($namaBersih);
-
-                        // Cek apakah makanan sudah ada di database MySQL agar tidak duplikat
-                        $cek = static::where('nama_makanan_minuman', $namaBersih);
-                        if (empty($cek)) {
-                            // SIMPAN OTOMATIS KE TABEL DATABASE BACKEND!
-                            static::insert([
-                                'id_admin'             => 4, // ID admin
-                                'nama_makanan_minuman' => $namaBersih,
-                                'kategori'             => $kat,
-                                'porsi'                => ($kat === 'Minuman') ? '100 ml' : '100 gram',
-                                'kalori'               => (float) $item['kalori'],
-                                'karbohidrat'          => (float) $item['karbohidrat'],
-                                'protein'              => (float) $item['protein'],
-                                'lemak'                => (float) $item['lemak'],
-                            ]);
+                        $kat = static::deteksiKategori($namaTampil, $item['raw_portion'] ?? '');
+                        if ($kategori !== null && $kategori !== '' && $kat !== $kategori) {
+                            continue;
                         }
-                    }
 
-                    // Ambil ulang data dari database lokal (sudah termasuk data baru yang baru disimpan)
-                    $hasilLokal = static::cari($q, $kategori);
+                        $namaFix = mb_substr($namaTampil, 0, 120);
+                        $kunciNama = strtolower($namaFix);
+                        if (isset($sudahAda[$kunciNama])) {
+                            continue;
+                        }
+                        $sudahAda[$kunciNama] = true;
+
+                        $rowBaru = [
+                            'id_gizi'              => 'fs_' . ($item['food_id'] ?? uniqid()),
+                            'nama_makanan_minuman' => $namaFix,
+                            'kategori'             => $kat,
+                            'porsi'                => ($kat === 'Minuman') ? '100 ml' : '100 gram',
+                            'kalori'               => (float) $item['kalori'],
+                            'karbohidrat'          => (float) $item['karbohidrat'],
+                            'protein'              => (float) $item['protein'],
+                            'lemak'                => (float) $item['lemak'],
+                            'sumber'               => 'fatsecret',
+                        ];
+
+                        try {
+                            $cek = static::where('nama_makanan_minuman', $namaFix);
+                            if (empty($cek)) {
+                                $newId = static::insert([
+                                    'id_admin'             => null,
+                                    'nama_makanan_minuman' => $rowBaru['nama_makanan_minuman'],
+                                    'kategori'             => $rowBaru['kategori'],
+                                    'porsi'                => $rowBaru['porsi'],
+                                    'kalori'               => $rowBaru['kalori'],
+                                    'karbohidrat'          => $rowBaru['karbohidrat'],
+                                    'protein'              => $rowBaru['protein'],
+                                    'lemak'                => $rowBaru['lemak'],
+                                ]);
+                                if ($newId) {
+                                    $rowBaru['id_gizi'] = $newId;
+                                }
+                            }
+                        } catch (Throwable $dbErr) {
+                        }
+
+                        $hasilLokal[] = $rowBaru;
+                    }
                 } catch (Throwable $e) {
-                    // Jika API ada kendala IP/kuota, tetap kembalikan data dari database lokal
+                    $apiError = $e->getMessage();
                 }
             }
         }
@@ -112,29 +142,19 @@ class Gizi extends Model
         return $hasilLokal;
     }
 
-    /**
-     * Otomatis deteksi kategori Makanan atau Minuman.
-     */
-    public static function deteksiKategori(string $nama): string
+    public static function deteksiKategori(string $nama, string $rawPortion = ''): string
     {
-        $kataMinuman = [
-            'jus', 'juice', 'kopi', 'coffee', 'teh', 'tea', 'susu', 'milk', 'es ', 'ice ',
-            'air', 'water', 'smoothie', 'smoothies', 'latte', 'cappuccino', 'espresso',
-            'americano', 'wedang', 'jamu', 'cendol', 'dawet', 'kelapa', 'sirup', 'syrup',
-            'cokelat panas', 'bajigur', 'bandrek', 'sekoteng', 'boba', 'mocktail', 'soda'
-        ];
-        $namaLower = strtolower($nama);
-        foreach ($kataMinuman as $km) {
-            if (str_contains($namaLower, $km)) {
-                return 'Minuman';
-            }
+        if ($rawPortion !== '' && preg_match('/\b(ml|fl\s*oz|cup|glass|bottle|can)\b/i', $rawPortion)) {
+            return 'Minuman';
         }
+
+        if (preg_match('/\b(es|ice|iced|jus|juice|kopi|coffee|teh|tea|susu|milk|air|water|drink|beverage|minuman|smoothie|latte|soda|boba|jamu|wedang)\b/i', $nama)) {
+            return 'Minuman';
+        }
+
         return 'Makanan';
     }
 
-    /**
-     * Daftar kategori unik (Makanan / Minuman).
-     */
     public static function daftarKategori(): array
     {
         $rows = static::db()->query(
