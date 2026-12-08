@@ -36,6 +36,14 @@
                             </div>
 
                             <div class="col-md-6">
+                                <label for="email" class="form-label fw-semibold">Email</label>
+                                <input type="email" class="form-control" id="email" name="email"
+                                       placeholder="nama@email.com" required
+                                       value="<?= e($_POST['email'] ?? '') ?>">
+                                <div class="form-text">Dipakai untuk reset password.</div>
+                            </div>
+
+                            <div class="col-md-6">
                                 <label for="umur" class="form-label fw-semibold">Umur (tahun)</label>
                                 <input type="number" class="form-control" id="umur" name="umur"
                                        min="5" max="100" placeholder="mis. 25" required

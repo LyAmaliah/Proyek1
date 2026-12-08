@@ -19,6 +19,10 @@ $router->post('/auth/login', ['AuthController', 'doLogin']);
 $router->get('/auth/register', ['AuthController', 'register']);
 $router->post('/auth/register', ['AuthController', 'doRegister']);
 $router->get('/auth/logout', ['AuthController', 'logout']);
+$router->get('/auth/lupa-password', ['PasswordController', 'lupa']);
+$router->post('/auth/lupa-password', ['PasswordController', 'kirim']);
+$router->get('/auth/reset-password/{token:[a-f0-9]+}', ['PasswordController', 'formReset']);
+$router->post('/auth/reset-password/{token:[a-f0-9]+}', ['PasswordController', 'reset']);
 
 /* --- Artikel kesehatan (FR-10) --- */
 $router->get('/artikel', ['ArtikelController', 'index']);

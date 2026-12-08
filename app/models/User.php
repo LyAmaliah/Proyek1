@@ -13,10 +13,31 @@ class User extends Model
         return $row ?: null;
     }
 
+    public static function findByEmail(string $email): ?array
+    {
+        $st = static::db()->prepare('SELECT * FROM users WHERE email = ? LIMIT 1');
+        $st->execute([$email]);
+        $row = $st->fetch();
+        return $row ?: null;
+    }
+
     public static function usernameExists(string $username, ?int $exceptId = null): bool
     {
         $sql = 'SELECT COUNT(*) FROM users WHERE username = ?';
         $params = [$username];
+        if ($exceptId) {
+            $sql .= ' AND id_pengguna != ?';
+            $params[] = $exceptId;
+        }
+        $st = static::db()->prepare($sql);
+        $st->execute($params);
+        return (int) $st->fetchColumn() > 0;
+    }
+
+    public static function emailExists(string $email, ?int $exceptId = null): bool
+    {
+        $sql = 'SELECT COUNT(*) FROM users WHERE email = ?';
+        $params = [$email];
         if ($exceptId) {
             $sql .= ' AND id_pengguna != ?';
             $params[] = $exceptId;

@@ -38,6 +38,14 @@ $jk = strtoupper($pengguna['jenis_kelamin']);
                                    minlength="3" required value="<?= e($pengguna['nama_lengkap']) ?>">
                         </div>
 
+                        <div class="col-12">
+                            <label for="email" class="form-label fw-semibold small">Email</label>
+                            <input type="email" class="form-control" id="email" name="email"
+                                   placeholder="nama@email.com" required
+                                   value="<?= e($pengguna['email'] ?? '') ?>">
+                            <div class="form-text">Dipakai untuk reset password jika kamu lupa.</div>
+                        </div>
+
                         <div class="col-md-6">
                             <label class="form-label fw-semibold small">Username</label>
                             <input type="text" class="form-control" value="<?= e($pengguna['username']) ?>" disabled>

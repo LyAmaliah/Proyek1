@@ -26,7 +26,7 @@
                             </div>
                         </div>
 
-                        <div class="mb-4">
+                        <div class="mb-2">
                             <label for="password" class="form-label fw-semibold">Password</label>
                             <div class="input-group">
                                 <span class="input-group-text bg-white"><i class="bi bi-lock"></i></span>
@@ -35,6 +35,10 @@
                                 <button class="input-group-text bg-white" type="button" id="togglePassword"
                                     aria-label="Tampilkan password"><i class="bi bi-eye"></i></button>
                             </div>
+                        </div>
+
+                        <div class="text-end mb-4">
+                            <a href="<?= BASE_URL ?>/auth/lupa-password" class="small fw-semibold">Lupa password?</a>
                         </div>
 
                         <button type="submit" class="btn btn-green w-100 fw-semibold py-2">
