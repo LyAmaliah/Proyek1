@@ -81,7 +81,7 @@
     <div class="d-flex justify-content-between align-items-end mb-3 flex-wrap gap-2">
         <div>
             <h2 class="section-title mb-0">Artikel Kesehatan Terbaru</h2>
-            <small class="text-muted">Edukasi gaya hidup sehat dari para ahli</small>
+            <p class="section-sublead mt-1 mb-0"><strong>Edukasi gaya hidup sehat dari para ahli</strong></p>
         </div>
         <a href="<?= BASE_URL ?>/artikel" class="btn btn-soft-green fw-semibold">
             Lihat Semua <i class="bi bi-arrow-right ms-1"></i>
@@ -125,7 +125,7 @@
     <div class="d-flex justify-content-between align-items-end mb-3 flex-wrap gap-2">
         <div>
             <h2 class="section-title mb-0">Resep Sehat Pilihan</h2>
-            <small class="text-muted">Menu rumahan bergizi & rendah kalori</small>
+            <p class="section-sublead mt-1 mb-0"><strong>Menu rumahan bergizi &amp; rendah kalori</strong></p>
         </div>
         <a href="<?= BASE_URL ?>/resep" class="btn btn-soft-green fw-semibold">
             Semua Resep <i class="bi bi-arrow-right ms-1"></i>
