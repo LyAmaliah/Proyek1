@@ -124,82 +124,197 @@ $whatsappRaw = trim((string) ($tempat['whatsapp'] ?? ''));
 $whatsappDigits = preg_replace('/\D+/', '', $whatsappRaw);
 if ($whatsappDigits !== '' && strpos($whatsappDigits, '0') === 0) {
     $whatsappDigits = '62' . substr($whatsappDigits, 1);
-}?>
+}
+
+$hariUrutan = ['minggu', 'senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu'];
+$namaHariIndo = [
+    'senin'  => 'Senin',
+    'selasa' => 'Selasa',
+    'rabu'   => 'Rabu',
+    'kamis'  => 'Kamis',
+    'jumat'  => 'Jumat',
+    'sabtu'  => 'Sabtu',
+    'minggu' => 'Minggu',
+];
+
+$defaultJam = [
+    'senin'  => ['buka' => '07:00', 'tutup' => '20:30', 'tutup_hari' => false],
+    'selasa' => ['buka' => '07:00', 'tutup' => '20:30', 'tutup_hari' => false],
+    'rabu'   => ['buka' => '07:00', 'tutup' => '20:30', 'tutup_hari' => false],
+    'kamis'  => ['buka' => '07:00', 'tutup' => '20:30', 'tutup_hari' => false],
+    'jumat'  => ['buka' => '07:00', 'tutup' => '20:30', 'tutup_hari' => false],
+    'sabtu'  => ['buka' => '07:00', 'tutup' => '20:30', 'tutup_hari' => false],
+    'minggu' => ['buka' => '07:00', 'tutup' => '20:30', 'tutup_hari' => false],
+];
+
+$jamData = $defaultJam;
+if (!empty($tempat['jam_operasional'])) {
+    $parsedJam = json_decode((string) $tempat['jam_operasional'], true);
+    if (is_array($parsedJam)) {
+        foreach ($defaultJam as $k => $def) {
+            if (isset($parsedJam[$k]) && is_array($parsedJam[$k])) {
+                $jamData[$k] = [
+                    'buka'       => (string) ($parsedJam[$k]['buka'] ?? $def['buka']),
+                    'tutup'      => (string) ($parsedJam[$k]['tutup'] ?? $def['tutup']),
+                    'tutup_hari' => !empty($parsedJam[$k]['tutup_hari']),
+                ];
+            }
+        }
+    }
+}
+
+$formatTitik = static function (string $hhmm): string {
+    return str_replace(':', '.', substr(trim($hhmm), 0, 5));
+};
+
+$toMenit = static function (string $hhmm): int {
+    if (!preg_match('/^(\d{2}):(\d{2})$/', substr(trim($hhmm), 0, 5), $m)) {
+        return 0;
+    }
+    return ((int) $m[1] * 60) + (int) $m[2];
+};
+
+$now = new DateTime('now', new DateTimeZone('Asia/Jakarta'));
+$hariIniKey = $hariUrutan[(int) $now->format('w')];
+$menitSekarang = ((int) $now->format('H') * 60) + (int) $now->format('i');
+
+$hariIniData = $jamData[$hariIniKey] ?? $defaultJam[$hariIniKey];
+$bukaStr = (string) ($hariIniData['buka'] ?? '07:00');
+$tutupStr = (string) ($hariIniData['tutup'] ?? '20:30');
+$tutupHari = !empty($hariIniData['tutup_hari']);
+
+$mBuka = $toMenit($bukaStr);
+$mTutup = $toMenit($tutupStr);
+
+if ($tutupHari) {
+    $ringkasanStatus = 'Tutup hari ini';
+} elseif ($menitSekarang >= $mBuka && $menitSekarang <= $mTutup) {
+    $ringkasanStatus = 'Buka · Tutup pukul ' . $formatTitik($tutupStr);
+} else {
+    $ringkasanStatus = 'Tutup · Buka pukul ' . $formatTitik($bukaStr);
+}
+?>
 <div class="container mt-4 mb-5">
 
-    <!-- ===== Header tempat ===== -->
+<!-- ===== Header tempat ===== -->
     <div class="panel-white overflow-hidden mb-4">
-        <div class="row g-0">
-            <div class="col-lg-5">
-                <div class="ratio ratio-16x10 tempat-cover-box">
+        <div class="row g-0 align-items-stretch">
+            <div class="col-lg-5 tempat-header-cover">
+                <div class="tempat-foto-fleksibel" id="tempatCoverBox">
                     <img src="<?= img_url($tempat['foto_tempat'], 'tempat') ?>"
                         alt="<?= e($tempat['nama_tempat']) ?>" class="img-cover">
                 </div>
             </div>
-            <div class="col-lg-7 p-4">
-                <div class="d-flex flex-wrap gap-2 mb-2">
-                    <span class="tag"><i class="bi bi-star-fill text-warning me-1"></i>
+<div class="col-lg-7 pt-3 px-4 pb-4 d-flex flex-column justify-content-start tempat-detail-besar tempat-detail-rata-atas">                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="tag fs-6 px-3 py-1"><i class="bi bi-star-fill text-warning me-1"></i>
                         <?= $rataRata !== null ? e($rataRata) : 'Belum dinilai' ?>
                     </span>
-                    <span class="tag gray"><i class="bi bi-chat-dots me-1"></i><?= $totalUlasan ?> ulasan</span>
-                    <span class="tag orange"><i class="bi bi-cup-straw me-1"></i><?= count($menu) ?> menu</span>
+                    <span class="tag gray fs-6 px-3 py-1"><i class="bi bi-chat-dots me-1"></i><?= $totalUlasan ?> ulasan</span>
+                    <span class="tag orange fs-6 px-3 py-1"><i class="bi bi-cup-straw me-1"></i><?= count($menu) ?> menu</span>
                 </div>
 
-                <h1 class="h2 mb-3"><?= e($tempat['nama_tempat']) ?></h1>
-                <p class="text-muted mb-2"><i class="bi bi-geo-alt-fill text-success me-2"></i><?= e($tempat['alamat']) ?></p>
+                <h1 class="h1 fw-bold mb-3"><?= e($tempat['nama_tempat']) ?></h1>
+                <p class="text-muted mb-2 fs-6"><i class="bi bi-geo-alt-fill text-success me-2"></i><?= e($tempat['alamat']) ?></p>
+
+                <!-- Jam Operasional -->
+                <div class="mb-2" id="jamOperasionalWrapper">
+                    <button class="btn btn-link p-0 text-decoration-none text-dark d-inline-flex align-items-center gap-2 fs-6"
+                        type="button" id="btnToggleJamOperasional" data-bs-toggle="collapse"
+                        data-bs-target="#dropdownJamOperasional" aria-expanded="false"
+                        aria-controls="dropdownJamOperasional">
+                        <i class="bi bi-clock text-success"></i>
+                        <span class="fw-semibold"><?= e($ringkasanStatus) ?></span>
+                        <i class="bi bi-chevron-down small text-muted" id="iconChevronJam"></i>
+                    </button>
+
+                    <div class="collapse mt-2" id="dropdownJamOperasional">
+                        <div class="border rounded-3 p-3 bg-light" style="max-width: 340px;">
+                            <?php foreach (['senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu', 'minggu'] as $kHari): ?>
+                                <?php
+                                $dHari = $jamData[$kHari] ?? $defaultJam[$kHari];
+                                $isTutup = !empty($dHari['tutup_hari']);
+                                $teksRentang = $isTutup
+                                    ? 'Tutup'
+                                    : ($formatTitik((string) $dHari['buka']) . '–' . $formatTitik((string) $dHari['tutup']));
+                                $isHariIni = ($kHari === $hariIniKey);
+                                ?>
+                                <div class="d-flex justify-content-between align-items-center small py-1 <?= $isHariIni ? 'fw-semibold text-success' : 'text-muted' ?>">
+                                    <span><?= e($namaHariIndo[$kHari]) ?></span>
+                                    <span><?= e($teksRentang) ?></span>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                </div>
+
                 <?php if ($telepon !== ''): ?>
-                    <p class="text-muted mb-2">
+                    <p class="text-muted mb-2 fs-6">
                         <i class="bi bi-telephone-fill text-success me-2"></i>
                         <button type="button"
-                            class="btn btn-link p-0 align-baseline text-decoration-none text-muted btn-salin-telepon"
+                            class="btn btn-link p-0 align-baseline text-decoration-none text-muted btn-salin-telepon fs-6"
                             data-telepon="<?= e($telepon) ?>"
                             title="Klik untuk menyalin nomor telepon">
                             <?= e($telepon) ?>
                         </button>
                     </p>
-                <?php endif; ?>                <?php if ($whatsappDigits !== ''): ?>
-                    <p class="text-muted mb-2">
+                <?php endif; ?>
+                <?php if ($whatsappDigits !== ''): ?>
+                    <p class="text-muted mb-3 fs-6">
                         <i class="bi bi-whatsapp text-success me-2"></i>
                         <a href="https://wa.me/<?= e($whatsappDigits) ?>" target="_blank" rel="noopener"
                             class="text-decoration-none text-success fw-semibold">
                             WhatsApp
                         </a>
                     </p>
-                <?php endif; ?>                <p class="mb-3"><?= nl2br(e($tempat['deskripsi'])) ?></p>
+                <?php endif; ?>
 
-                <div class="d-flex gap-2 flex-wrap">
+                <p class="mb-4 tempat-deskripsi-teks"><?= nl2br(e($tempat['deskripsi'])) ?></p>
+
+                <?php
+                $linkGofood = trim((string) (
+                    $tempat['link_gofood']
+                    ?? ($tempat['link_goFood']
+                    ?? ($tempat['gofood'] ?? ''))
+                ));
+                ?>
+
+                <div class="d-flex gap-2 flex-wrap tempat-aksi-link">
                     <?php if (!empty($tempat['link_instagram'])): ?>
                         <a href="<?= e($tempat['link_instagram']) ?>" target="_blank" rel="noopener"
-                        class="btn btn-outline-success btn-sm">
+                        class="btn btn-outline-success">
                             <i class="bi bi-instagram me-1"></i>Instagram
                         </a>
                     <?php endif; ?>
                     <?php if (!empty($tempat['link_grabfood'])): ?>
                         <a href="<?= e($tempat['link_grabfood']) ?>" target="_blank" rel="noopener"
-                        class="btn btn-success btn-sm">
+                        class="btn btn-success">
                             <i class="bi bi-bag-fill me-1"></i>GrabFood
                         </a>
                     <?php endif; ?>
                     <?php if (!empty($tempat['link_shopeefood'])): ?>
                         <a href="<?= e($tempat['link_shopeefood']) ?>" target="_blank" rel="noopener"
-                        class="btn btn-outline-success btn-sm">
+                        class="btn btn-outline-success">
                             <i class="bi bi-bag-fill me-1"></i>ShopeeFood
                         </a>
                     <?php endif; ?>
-                    <?php $linkGofood = trim((string) ($tempat['link_goFood'] ?? ($tempat['link_gofood'] ?? ''))); ?>
                     <?php if ($linkGofood !== ''): ?>
                         <a href="<?= e($linkGofood) ?>" target="_blank" rel="noopener"
-                        class="btn btn-success btn-sm">
-                        <i class="bi bi-bag-fill me-1"></i>GoFood
-                    </a>
+                        class="btn btn-success">
+                            <i class="bi bi-bag-fill me-1"></i>GoFood
+                        </a>
+                    <?php else: ?>
+                        <a href="https://gofood.co.id/" target="_blank" rel="noopener"
+                        class="btn btn-outline-success">
+                            <i class="bi bi-bag-fill me-1"></i>GoFood
+                        </a>
                     <?php endif; ?>
                     <?php if (!empty($tempat['link_maps'])): ?>
                         <a href="<?= e($tempat['link_maps']) ?>" target="_blank" rel="noopener"
-                        class="btn btn-green fw-semibold btn-sm">
+                        class="btn btn-green fw-semibold">
                             <i class="bi bi-geo-alt me-1"></i>Buka di Google Maps
                         </a>
                     <?php endif; ?>
-                    <a href="<?= BASE_URL ?>/tempat" class="btn btn-outline-success btn-sm">
+                    <a href="<?= BASE_URL ?>/tempat" class="btn btn-outline-success">
                         <i class="bi bi-arrow-left me-1"></i>Kembali
                     </a>
                 </div>
@@ -207,7 +322,7 @@ if ($whatsappDigits !== '' && strpos($whatsappDigits, '0') === 0) {
         </div>
     </div>
 
-    <div class="row g-4">
+    <div class="row g-4 align-items-start">
         <!-- ===== MENU ===== -->
         <div class="col-lg-7">
             <div class="panel-white mb-4">
@@ -469,6 +584,7 @@ if ($whatsappDigits !== '' && strpos($whatsappDigits, '0') === 0) {
     </div>
 </div>
 
+<!-- Pop-up Detail Menu (ukuran pas seperti contoh, cukup tombol silang X) -->
 <div class="modal fade" id="modalDetailMenu" tabindex="-1" aria-labelledby="modalDetailMenuLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-md modal-detail-menu">
         <div class="modal-content border-0 shadow">
@@ -563,7 +679,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-// ===== Salin nomor telepon ke clipboard langsung tanpa pop-up =====
+    // ===== Salin nomor telepon ke clipboard langsung tanpa pop-up =====
     document.querySelectorAll('.btn-salin-telepon').forEach(function (btn) {
         btn.addEventListener('click', function () {
             const nomor = this.getAttribute('data-telepon') || '';
@@ -579,21 +695,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    function salinFallback(teks) {
-        const temp = document.createElement('textarea');
-        temp.value = teks;
-        temp.setAttribute('readonly', '');
-        temp.style.position = 'fixed';
-        temp.style.left = '-9999px';
-        document.body.appendChild(temp);
-        temp.select();
-        try {
-            document.execCommand('copy');
-        } catch (err) {
-            // Abaikan jika gagal
-        }
-        document.body.removeChild(temp);
-    }
     function salinFallback(teks, callback) {
         const temp = document.createElement('textarea');
         temp.value = teks;
@@ -611,9 +712,70 @@ document.addEventListener('DOMContentLoaded', function () {
         document.body.removeChild(temp);
     }
 
-    // ===== Modal detail menu =====
+    // ===== Toggle Jam Operasional & Tinggi Cover Foto =====
+    const btnJam = document.getElementById('btnToggleJamOperasional');
+    const panelJam = document.getElementById('dropdownJamOperasional');
+    const chevronJam = document.getElementById('iconChevronJam');
+    const coverBox = document.getElementById('tempatCoverBox');
+
+    if (panelJam && coverBox) {
+        const syncJamCoverUI = function (isOpen) {
+            const isSmallScreen = window.innerWidth < 992;
+
+            if (btnJam) {
+                btnJam.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            }
+            if (chevronJam) {
+                chevronJam.classList.toggle('bi-chevron-down', !isOpen);
+                chevronJam.classList.toggle('bi-chevron-up', isOpen);
+            }
+
+            coverBox.classList.toggle('open', isOpen);
+
+            if (isSmallScreen) {
+                coverBox.style.height = isOpen ? '380px' : '220px';
+                coverBox.style.minHeight = isOpen ? '380px' : '220px';
+            } else {
+                coverBox.style.height = '100%';
+                coverBox.style.minHeight = '100%';
+            }
+        };
+
+        syncJamCoverUI(panelJam.classList.contains('show'));
+
+        panelJam.addEventListener('show.bs.collapse', function () { syncJamCoverUI(true); });
+        panelJam.addEventListener('shown.bs.collapse', function () { syncJamCoverUI(true); });
+        panelJam.addEventListener('hide.bs.collapse', function () { syncJamCoverUI(false); });
+        panelJam.addEventListener('hidden.bs.collapse', function () { syncJamCoverUI(false); });
+
+        document.addEventListener('click', function (e) {
+            const clickedBtn = e.target.closest('#btnToggleJamOperasional, [data-bs-target="#dropdownJamOperasional"]');
+            if (!clickedBtn) return;
+
+            setTimeout(function () {
+                const isOpen = panelJam.classList.contains('show') || panelJam.classList.contains('collapsing');
+                syncJamCoverUI(isOpen);
+            }, 60);
+        });
+
+        window.addEventListener('resize', function () {
+            syncJamCoverUI(panelJam.classList.contains('show'));
+        });
+    }
+
+    // ===== Modal detail menu + kunci scroll sampai klik X =====
     const modalEl = document.getElementById('modalDetailMenu');
     if (!modalEl) return;
+
+    const lockScroll = function () {
+        document.documentElement.style.overflow = 'hidden';
+        document.body.style.overflow = 'hidden';
+    };
+
+    const unlockScroll = function () {
+        document.documentElement.style.overflow = '';
+        document.body.style.overflow = '';
+    };
 
     function setBadge(id, value) {
         const el = document.getElementById(id);
@@ -646,9 +808,14 @@ document.addEventListener('DOMContentLoaded', function () {
         imgEl.alt = nama;
     }
 
+    modalEl.addEventListener('show.bs.modal', lockScroll);
+    modalEl.addEventListener('shown.bs.modal', lockScroll);
+    modalEl.addEventListener('hidden.bs.modal', unlockScroll);
+
     document.querySelectorAll('.menu-card-trigger').forEach(function (card) {
         card.addEventListener('click', function () {
             isiModalDariTrigger(this);
+            lockScroll();
             if (window.bootstrap && typeof window.bootstrap.Modal === 'function') {
                 const instance = window.bootstrap.Modal.getOrCreateInstance(modalEl);
                 instance.show();

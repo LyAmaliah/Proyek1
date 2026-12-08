@@ -56,6 +56,7 @@ class AdminTempatController extends Controller
             'id_admin' => Auth::userId(),
             'nama_tempat' => $this->input('nama_tempat'),
             'alamat' => $this->input('alamat'),
+            'jam_operasional' => $this->buildJamOperasionalJson(),
             'deskripsi' => $this->input('deskripsi'),
             'telepon' => $this->input('telepon'),
             'whatsapp' => $this->input('whatsapp'),
@@ -70,7 +71,6 @@ class AdminTempatController extends Controller
         set_flash('success', 'Tempat sehat berhasil ditambahkan.');
         $this->redirect(BASE_URL . '/admin/tempat');
     }
-
     public function edit(string $id): void
     {
         Auth::requireAdmin();

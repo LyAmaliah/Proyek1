@@ -13,9 +13,10 @@ class Tempat extends Model
         LEFT JOIN ulasan_rating u ON u.id_tempat = t.id_tempat';
 
     private const GROUP_BY = '
-        GROUP BY t.id_tempat, t.nama_tempat, t.alamat, t.deskripsi,
-                 t.telepon, t.whatsapp, t.foto_tempat, t.foto_menu, t.link_maps,
-                 t.link_instagram, t.link_grabfood, t.link_shopeefood, t.link_goFood, t.id_admin';
+        GROUP BY t.id_tempat, t.nama_tempat, t.alamat, t.jam_operasional,
+                 t.deskripsi, t.telepon, t.whatsapp, t.foto_tempat,
+                 t.foto_menu, t.link_maps, t.link_instagram,
+                 t.link_grabfood, t.link_shopeefood, t.link_goFood, t.id_admin';
 
     /** Daftar tempat beserta rata-rata rating & jumlah ulasan. */
     public static function denganRating(?string $q = null): array

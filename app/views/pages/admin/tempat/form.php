@@ -64,6 +64,63 @@ $val = fn(string $k, $default = '') => $tempat[$k] ?? ($_POST[$k] ?? $default);
                 </div>
             </div>
 
+            <?php
+            $hariLabel = [
+                'senin' => 'Senin',
+                'selasa' => 'Selasa',
+                'rabu' => 'Rabu',
+                'kamis' => 'Kamis',
+                'jumat' => 'Jumat',
+                'sabtu' => 'Sabtu',
+                'minggu' => 'Minggu',
+            ];
+            $jamDecoded = [];
+            if (!empty($tempat['jam_operasional'])) {
+                $tmp = json_decode((string) $tempat['jam_operasional'], true);
+                if (is_array($tmp)) {
+                    $jamDecoded = $tmp;
+                }
+            }
+            ?>
+            <div class="border rounded-3 p-3 mb-3 bg-light">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                    <label class="form-label fw-semibold mb-0">Jam Operasional</label>
+                    <button type="button" class="btn btn-outline-success btn-sm" id="btnSamakanJam">
+                        Samakan Semua Hari
+                    </button>
+                </div>
+
+                <?php foreach ($hariLabel as $keyHari => $labelHari): ?>
+                    <?php
+                    $rowHari = $jamDecoded[$keyHari] ?? [];
+                    $bukaVal = $_POST['jam'][$keyHari]['buka'] ?? ($rowHari['buka'] ?? '07:00');
+                    $tutupVal = $_POST['jam'][$keyHari]['tutup'] ?? ($rowHari['tutup'] ?? '20:30');
+                    $tutupHariChecked = isset($_POST['jam'][$keyHari]['tutup_hari'])
+                        ? true
+                        : (!empty($rowHari['tutup_hari']));
+                    ?>
+                    <div class="row g-2 align-items-center mb-2 jam-row" data-hari="<?= e($keyHari) ?>">
+                        <div class="col-4 col-sm-3 small fw-semibold"><?= e($labelHari) ?></div>
+                        <div class="col-4 col-sm-3">
+                            <input type="time" class="form-control form-control-sm jam-buka"
+                                name="jam[<?= e($keyHari) ?>][buka]" value="<?= e($bukaVal) ?>">
+                        </div>
+                        <div class="col-4 col-sm-3">
+                            <input type="time" class="form-control form-control-sm jam-tutup"
+                                name="jam[<?= e($keyHari) ?>][tutup]" value="<?= e($tutupVal) ?>">
+                        </div>
+                        <div class="col-12 col-sm-3">
+                            <div class="form-check small mb-0">
+                                <input class="form-check-input jam-tutup-hari" type="checkbox" value="1"
+                                    id="tutup_<?= e($keyHari) ?>" name="jam[<?= e($keyHari) ?>][tutup_hari]"
+                                    <?= $tutupHariChecked ? 'checked' : '' ?>>
+                                <label class="form-check-label" for="tutup_<?= e($keyHari) ?>">Tutup</label>
+                            </div>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+
             <div class="row g-3 mb-3">
                 <div class="col-md-12">
                     <label for="link_maps" class="form-label fw-semibold">Link Google Maps</label>
