@@ -69,6 +69,7 @@ class AuthController extends Controller
     {
         $nama     = $this->input('nama_lengkap');
         $username = $this->input('username');
+        $email    = mb_strtolower($this->input('email'));
         $password = (string) ($_POST['password'] ?? '');
         $confirm  = (string) ($_POST['password_confirm'] ?? '');
         $berat    = $this->inputFloat('berat_badan');
@@ -84,6 +85,11 @@ class AuthController extends Controller
             $errors[] = 'Username 4–20 karakter, hanya huruf, angka, dan underscore.';
         } elseif (User::usernameExists($username)) {
             $errors[] = 'Username sudah digunakan.';
+        }
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors[] = 'Format email tidak valid.';
+        } elseif (User::emailExists($email)) {
+            $errors[] = 'Email sudah digunakan.';
         }
         if (strlen($password) < 6) {
             $errors[] = 'Password minimal 6 karakter.';
@@ -114,6 +120,7 @@ class AuthController extends Controller
         $id = User::insert([
             'nama_lengkap'  => $nama,
             'username'      => $username,
+            'email'         => $email,
             'password'      => password_hash($password, PASSWORD_DEFAULT),
             'role'          => 'user',
             'berat_badan'   => $berat,

@@ -1,7 +1,7 @@
 <?php
 /**
  * CRUD Resep Sehat — FR-04.
- * (judul, deskripsi, bahan, langkah, waktu masak, total kalori, foto, status publikasi)
+ * (judul, deskripsi, kategori, bahan, langkah, waktu masak, total kalori, foto, status publikasi)
  */
 class AdminResepController extends Controller
 {
@@ -53,6 +53,7 @@ class AdminResepController extends Controller
             'id_admin'          => Auth::adminId(),
             'judul_resep'       => $this->input('judul_resep'),
             'deskripsi'         => $this->input('deskripsi'),
+            'kategori'          => $this->input('kategori'),
             'bahan_bahan'       => $_POST['bahan_bahan'] ?? '',
             'langkah_pembuatan' => $_POST['langkah_pembuatan'] ?? '',
             'waktu_masak'       => (int) $this->inputFloat('waktu_masak'),
@@ -119,6 +120,7 @@ class AdminResepController extends Controller
         Resep::update((int) $id, [
             'judul_resep'       => $this->input('judul_resep'),
             'deskripsi'         => $this->input('deskripsi'),
+            'kategori'          => $this->input('kategori'),
             'bahan_bahan'       => $_POST['bahan_bahan'] ?? '',
             'langkah_pembuatan' => $_POST['langkah_pembuatan'] ?? '',
             'waktu_masak'       => (int) $this->inputFloat('waktu_masak'),
@@ -152,6 +154,9 @@ class AdminResepController extends Controller
         }
         if ($this->input('deskripsi') === '') {
             $errors[] = 'Deskripsi resep wajib diisi.';
+        }
+        if (!array_key_exists($this->input('kategori'), Resep::KATEGORI)) {
+            $errors[] = 'Pilih kategori resep (makanan/minuman).';
         }
         if (trim((string) ($_POST['bahan_bahan'] ?? '')) === '') {
             $errors[] = 'Bahan-bahan wajib diisi.';

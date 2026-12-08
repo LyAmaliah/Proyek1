@@ -2432,6 +2432,7 @@ body:not(.admin-body) > .site-main {
     margin-bottom: 0.35rem !important;
   }
 
+HEAD
   .modal-detail-menu {
     max-width: 92vw !important;
     margin: 0.75rem auto !important;
@@ -2464,4 +2465,93 @@ body:not(.admin-body) > .site-main {
     font-size: 0.68rem !important;
     padding: 0.22rem 0.42rem !important;
   }
+}
+  .modal-detail-menu { max-width: 92vw !important; margin: 0.75rem auto !important; }
+  .modal-detail-menu .modal-header { padding: 0.65rem 0.85rem !important; }
+  .modal-detail-menu .modal-title { font-size: 0.92rem !important; }
+  .modal-detail-menu .modal-body { padding: 0.75rem 0.85rem !important; max-height: 78vh; overflow-y: auto; }
+  .detail-menu-img { max-height: 155px !important; }
+  .detail-menu-title { font-size: 1rem !important; }
+  .detail-menu-harga { font-size: 0.75rem !important; }
+  .detail-menu-desc { font-size: 0.78rem !important; margin-bottom: 0.6rem !important; }
+  .detail-menu-badges .badge { font-size: 0.68rem !important; padding: 0.22rem 0.42rem !important; }
+
+/* ============================================================
+ * Perbaikan keterbacaan halaman Auth (login, register, lupa & reset password)
+ * Ukuran pakai px supaya tidak mengecil saat html { font-size: 13px/14px } di HP.
+ * Hanya berlaku di dalam .auth-card, halaman lain tidak terpengaruh.
+ * ============================================================ */
+.auth-card {
+  color: var(--teks);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.auth-card h1,
+.auth-card h2 {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--hijau-deep);
+}
+
+/* Teks abu-abu bawaan Bootstrap terlalu pucat di latar krem */
+.auth-card .text-muted,
+.auth-card .form-text {
+  color: var(--teks-lembut) !important;
+}
+
+.auth-card .small,
+.auth-card small,
+.auth-card .form-text {
+  font-size: 14.5px !important;
+  line-height: 1.55;
+}
+
+.auth-card .form-label {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--hijau-deep);
+  margin-bottom: 0.4rem;
+}
+
+.auth-card .form-control,
+.auth-card .form-select {
+  font-size: 16px; /* 16px juga mencegah zoom otomatis di iPhone */
+  padding: 0.7rem 1rem;
+  color: var(--teks);
+}
+
+.auth-card .form-control::placeholder {
+  color: #5f6b64;
+  opacity: 1;
+}
+
+.auth-card .input-group-text {
+  font-size: 17px;
+  color: var(--hijau-dark);
+  border: 1.5px solid var(--border-ink);
+}
+
+/* Link: hijau tua tebal, bukan biru bawaan Bootstrap */
+.auth-card a:not(.btn) {
+  color: var(--hijau);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.auth-card a:not(.btn):hover {
+  color: #c24e00;
+}
+
+.auth-card .btn {
+  font-size: 16px;
+  padding-top: 0.7rem;
+  padding-bottom: 0.7rem;
+}
+
+.auth-card .alert {
+  font-size: 14.5px;
+  color: var(--teks);
 }

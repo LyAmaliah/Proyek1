@@ -6,14 +6,29 @@ class Resep extends Model
     protected static string $primaryKey = 'id_resep';
 
     /**
+     * Daftar kategori: kunci (disimpan di DB) => label (ditampilkan).
+     * Mau tambah kategori baru? Cukup tambah satu baris di sini.
+     */
+    public const KATEGORI = [
+        'makanan' => 'Makanan',
+        'minuman' => 'Minuman',
+    ];
+
+    /**
      * Pencarian & filter resep (FR-12).
      *
      * @param string|null $status       'dipublikasikan' | 'draft' | null (semua)
      * @param int|null    $maksWaktu    batas waktu masak (menit)
      * @param string|null $urutanKalori 'terendah' | 'tertinggi' | null
+     * @param string|null $kategori     kunci dari self::KATEGORI | null (semua)
      */
-    public static function cari(?string $q = null, ?string $status = 'dipublikasikan', ?int $maksWaktu = null, ?string $urutanKalori = null): array
-    {
+    public static function cari(
+        ?string $q = null,
+        ?string $status = 'dipublikasikan',
+        ?int $maksWaktu = null,
+        ?string $urutanKalori = null,
+        ?string $kategori = null
+    ): array {
         $sql = 'SELECT r.*, ad.nama_lengkap AS penulis
                 FROM resep r
                 LEFT JOIN users ad ON ad.id_pengguna = r.id_admin';
@@ -32,6 +47,10 @@ class Resep extends Model
         if ($maksWaktu) {
             $where[] = 'r.waktu_masak <= ?';
             $params[] = $maksWaktu;
+        }
+        if ($kategori !== null && $kategori !== '') {
+            $where[] = 'r.kategori = ?';
+            $params[] = $kategori;
         }
         if ($where) {
             $sql .= ' WHERE ' . implode(' AND ', $where);

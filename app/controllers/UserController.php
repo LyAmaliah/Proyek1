@@ -36,6 +36,7 @@ class UserController extends Controller
         }
 
         $nama     = $this->input('nama_lengkap');
+        $email    = mb_strtolower($this->input('email'));
         $berat    = $this->inputFloat('berat_badan');
         $tinggi   = $this->inputFloat('tinggi_badan');
         $umur     = (int) $this->inputFloat('umur');
@@ -44,6 +45,14 @@ class UserController extends Controller
 
         if ($nama === '' || mb_strlen($nama) < 3) {
             set_flash('danger', 'Nama lengkap minimal 3 karakter.');
+            $this->redirect(BASE_URL . '/profil');
+        }
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            set_flash('danger', 'Format email tidak valid.');
+            $this->redirect(BASE_URL . '/profil');
+        }
+        if (User::emailExists($email, (int) $pengguna['id_pengguna'])) {
+            set_flash('danger', 'Email sudah digunakan akun lain.');
             $this->redirect(BASE_URL . '/profil');
         }
         if ($berat < 20 || $berat > 300) {
@@ -69,6 +78,7 @@ class UserController extends Controller
 
         $data = [
             'nama_lengkap'  => $nama,
+            'email'         => $email,
             'berat_badan'   => $berat,
             'tinggi_badan'  => $tinggi,
             'umur'          => $umur,
