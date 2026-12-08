@@ -11,16 +11,20 @@ class ResepController extends Controller
         $kaloriInput = $this->input('kalori');
         $urutanKalori = in_array($kaloriInput, ['terendah', 'tertinggi'], true) ? $kaloriInput : '';
 
+        $kategoriInput = $this->input('kategori');
+        $kategori = array_key_exists($kategoriInput, Resep::KATEGORI) ? $kategoriInput : '';
+
         $this->view('resep/index', [
             'pageTitle' => 'Resep Sehat',
             'activeNav' => 'resep',
-            'resep' => Resep::cari($q ?: null, 'dipublikasikan', $maksWaktu ?: null, $urutanKalori ?: null),
+            'resep' => Resep::cari($q ?: null, 'dipublikasikan', $maksWaktu ?: null, $urutanKalori ?: null, $kategori ?: null),
             'q' => $q,
             'maksWaktu' => $maksWaktu,
             'urutanKalori' => $urutanKalori,
+            'kategori' => $kategori,
         ]);
     }
-    
+
     public function detail(string $id): void
     {
         $resep = Resep::detail((int) $id);

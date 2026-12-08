@@ -57,6 +57,17 @@ $val = fn(string $k, $default = '') => $resep[$k] ?? ($_POST[$k] ?? $default);
                 <div class="form-section-title">Pengaturan Resep</div>
 
                 <div class="row g-3">
+                    <div class="col-12">
+                        <label for="kategori" class="form-label small fw-semibold">Kategori</label>
+                        <select class="form-select" id="kategori" name="kategori" required>
+                            <?php $kat = $val('kategori', 'makanan'); ?>
+                            <?php foreach (Resep::KATEGORI as $kunci => $label): ?>
+                                <option value="<?= e($kunci) ?>" <?= $kat === $kunci ? 'selected' : '' ?>>
+                                    <?= e($label) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
                     <div class="col-6">
                         <label for="waktu_masak" class="form-label small fw-semibold">Waktu Masak (menit)</label>
                         <input type="number" min="1" class="form-control" id="waktu_masak"

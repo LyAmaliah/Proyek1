@@ -28,6 +28,7 @@
                     <th>#</th>
                     <th>Foto</th>
                     <th>Judul Resep</th>
+                    <th>Kategori</th>
                     <th>Waktu Masak</th>
                     <th class="text-end">Total Kalori</th>
                     <th>Status</th>
@@ -36,7 +37,7 @@
             </thead>
             <tbody>
                 <?php if (!$resep): ?>
-                    <tr><td colspan="7" class="text-center text-muted py-4">Belum ada resep.</td></tr>
+                    <tr><td colspan="8" class="text-center text-muted py-4">Belum ada resep.</td></tr>
                 <?php endif; ?>
                 <?php foreach ($resep as $r): ?>
                     <tr>
@@ -48,6 +49,9 @@
                         <td class="text-truncate" style="max-width:260px;">
                             <span class="fw-semibold"><?= e($r['judul_resep']) ?></span><br>
                             <small class="text-muted"><?= e(excerpt($r['deskripsi'], 55)) ?></small>
+                        </td>
+                        <td>
+                            <span class="tag"><?= e(Resep::KATEGORI[$r['kategori'] ?? ''] ?? '-') ?></span>
                         </td>
                         <td class="text-nowrap"><i class="bi bi-clock me-1"></i><?= (int) $r['waktu_masak'] ?> mnt</td>
                         <td class="text-end fw-semibold"><?= number_format((int) $r['total_kalori']) ?> kkal</td>

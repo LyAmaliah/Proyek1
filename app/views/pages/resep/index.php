@@ -1,5 +1,5 @@
 <?php
-/** @var array $resep @var string $q @var int $maksWaktu */
+/** @var array $resep @var string $q @var int $maksWaktu @var string $kategori */
 ?>
 <div class="container mt-4 mb-5">
     <div class="text-center mb-4">
@@ -11,13 +11,24 @@
     <!-- Filter -->
     <div class="panel-white mb-4">
         <form action="<?= BASE_URL ?>/resep" method="get" class="row g-2 align-items-end">
-            <div class="col-6 col-lg-4">
+            <div class="col-6 col-lg-3">
                 <label for="q" class="form-label small fw-semibold">Cari Resep</label>
                 <div class="input-group input-group-sm">
                     <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
                     <input type="search" class="form-control" id="q" name="q"
                         placeholder="Judul, bahan, atau deskripsi..." value="<?= e($q) ?>">
                 </div>
+            </div>
+            <div class="col-6 col-lg-2">
+                <label for="kategori" class="form-label small fw-semibold">Jenis</label>
+                <select class="form-select form-select-sm" id="kategori" name="kategori">
+                    <option value="">— Semua —</option>
+                    <?php foreach (Resep::KATEGORI as $kunci => $label): ?>
+                        <option value="<?= e($kunci) ?>" <?= ($kategori ?? '') === $kunci ? 'selected' : '' ?>>
+                            <?= e($label) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
             </div>
             <div class="col-6 col-lg-3">
                 <label for="waktu" class="form-label small fw-semibold">Waktu Masak Maksimal</label>
@@ -28,7 +39,7 @@
                     <option value="60" <?= $maksWaktu === 60 ? 'selected' : '' ?>>≤ 60 menit</option>
                 </select>
             </div>
-            <div class="col-6 col-lg-3">
+            <div class="col-6 col-lg-2">
                 <label for="kalori" class="form-label small fw-semibold">Kalori</label>
                 <select class="form-select form-select-sm" id="kalori" name="kalori">
                     <option value="">— Semua —</option>
@@ -38,14 +49,14 @@
                     </option>
                 </select>
             </div>
-            <div class="col-6 col-lg-2 d-grid">
+            <div class="col-12 col-lg-2 d-grid">
                 <button type="submit" class="btn btn-sm btn-green fw-semibold">
                     <i class="bi bi-funnel me-1"></i>Filter
                 </button>
             </div>
         </form>
     </div>
-    
+
     <!-- Grid Resep -->
     <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-2 g-md-4">
         <?php if (!$resep): ?>
@@ -58,6 +69,11 @@
         <?php endif; ?>
 
         <?php foreach ($resep as $r): ?>
+            <?php
+            $kat = $r['kategori'] ?? 'makanan';
+            $labelKat = Resep::KATEGORI[$kat] ?? ucfirst($kat);
+            $ikonKat = $kat === 'minuman' ? 'bi-cup-straw' : 'bi-egg-fried';
+            ?>
             <div class="col">
                 <div class="card-soft h-100 d-flex flex-column">
                     <!-- Wadah Foto & Badge Kalori Melayang -->
@@ -75,6 +91,7 @@
 
                     <div class="card-body d-flex flex-column flex-grow-1">
                         <div class="mb-2 d-flex flex-wrap gap-1">
+                            <span class="tag"><i class="bi <?= $ikonKat ?> me-1"></i><?= e($labelKat) ?></span>
                             <span class="tag orange"><i class="bi bi-clock me-1"></i><?= (int) $r['waktu_masak'] ?>
                                 menit</span>
                         </div>
